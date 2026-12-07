@@ -16,5 +16,5 @@ export { dmsCoordinatePair } from './units';
 export { dmsMatcher } from './units';
 export {
     utilClipLine, utilDensifyLine, utilFollowLines, utilLineLength, utilMeasureOnLine, utilNearestOnLine,
-    utilSimplifyLine, utilSliceLine, utilStitchLines, utilUncoveredRun
+    utilSimplifyLine, utilSliceLine, utilSmoothLine, utilStitchLines, utilTidyLine, utilUncoveredRun
 } from './trace_lines';

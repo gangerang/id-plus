@@ -4,7 +4,7 @@ import { geoExtent } from '../geo';
 import { osmNode } from '../osm';
 import { traceTopoSource } from '../renderer/trace_topo';
 import {
-    utilFollowLines, utilLineLength, utilMeasureOnLine, utilSimplifyLine, utilSliceLine
+    utilFollowLines, utilLineLength, utilMeasureOnLine, utilSliceLine, utilTidyLine
 } from '../util/trace_lines';
 
 const ICON = '#iD-waterway-stream';
@@ -12,7 +12,6 @@ const SOURCE_LABEL = 'NSW Spatial Services Hydro Line';
 // how far the topo stream may be from the OSM one: further when the names agree
 const WITHIN_NAMED_M = 75;
 const WITHIN_M = 40;
-const SIMPLIFY_M = 1;
 // no new vertex this close to a kept one
 const GAP_M = 2;
 // kept nodes that land on the same point are spread this far apart along the path
@@ -141,7 +140,7 @@ export function operationAlignTopo(context, selectedIDs) {
                     flash('not_found');
                     return;
                 }
-                follow.path = utilSimplifyLine(follow.path, SIMPLIFY_M);
+                follow.path = utilTidyLine(follow.path);
                 const action = alignAction(graph, way, follow);
                 if (!action) {
                     flash('out_of_order');

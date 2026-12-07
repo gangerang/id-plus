@@ -290,3 +290,31 @@ export function utilFollowLines(lines: Pt[][], way: Pt[], within: number, minLen
     if (head.measure >= tail.measure) return null;
     return { path: utilSliceLine(path, head.measure, tail.measure), start: stretch.start, end: stretch.end };
 }
+
+
+// Chaikin's corner cutting: each pass replaces every corner with two points a quarter of the way along its sides,
+// or `maxCut` metres if that is less, so a sharp bend between long sides isn't cut far off. The ends stay where they are.
+export function utilSmoothLine(coords: Pt[], passes = 2, maxCut = Infinity): Pt[] {
+    let line = coords;
+    for (let n = 0; n < passes && line.length > 2; n++) {
+        const out: Pt[] = [line[0]];
+        for (let i = 0; i < line.length - 1; i++) {
+            const a = line[i];
+            const b = line[i + 1];
+            const k = Math.min(0.25, maxCut / (utilLineLength([a, b]) || Infinity));
+            const at = (f: number): Pt => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+            if (i > 0) out.push(at(k));
+            if (i < line.length - 2) out.push(at(1 - k));
+        }
+        out.push(line[line.length - 1]);
+        line = out;
+    }
+    return line;
+}
+
+
+// A line drawn from mapping at 1:25,000, about ±10 m, made fit for OSM: the steps and zig-zags finer than its
+// accuracy thinned out, the corners left rounded off, and the points that add nothing dropped
+export function utilTidyLine(coords: Pt[]): Pt[] {
+    return utilSimplifyLine(utilSmoothLine(utilSimplifyLine(coords, 3), 2, 5), 0.5);
+}

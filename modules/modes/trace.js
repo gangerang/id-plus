@@ -9,7 +9,7 @@ import { services } from '../services';
 import { traceElevationSource, traceRunsUphill } from '../renderer/trace_elevation';
 import { traceStreamTags, traceTopoSource } from '../renderer/trace_topo';
 import {
-    utilDensifyLine, utilLineLength, utilNearestOnLine, utilSimplifyLine, utilUncoveredRun
+    utilDensifyLine, utilLineLength, utilNearestOnLine, utilTidyLine, utilUncoveredRun
 } from '../util/trace_lines';
 import { modeBrowse } from './browse';
 import { modeSelect } from './select';
@@ -23,7 +23,6 @@ const NAMED_COVERED_M = 75;
 const TOUCH_M = 2;
 const SNAP_NODE_M = 3;
 const STEP_M = 5;
-const SIMPLIFY_M = 1;
 const MIN_LENGTH_M = 15;
 
 function screenDistance(p, a, b) {
@@ -210,7 +209,7 @@ export function modeTrace(context) {
         }
 
         const run = utilUncoveredRun(blocked, at);
-        const runCoords = utilSimplifyLine(coords.slice(run.start, run.end + 1), SIMPLIFY_M);
+        const runCoords = utilTidyLine(coords.slice(run.start, run.end + 1));
         const last = coords.length - 1;
         // where the topo line meets another, OSM may have drawn that one a little way off
         const before = run.start > 0 ? cover[run.start - 1]

@@ -1,6 +1,6 @@
 import {
     utilClipLine, utilDensifyLine, utilFollowLines, utilLineLength, utilMeasureOnLine, utilNearestOnLine,
-    utilSimplifyLine, utilSliceLine, utilStitchLines, utilUncoveredRun, type Pt
+    utilSimplifyLine, utilSliceLine, utilSmoothLine, utilStitchLines, utilTidyLine, utilUncoveredRun, type Pt
 } from '../../../modules/util/trace_lines';
 import { traceStreamTags } from '../../../modules/renderer/trace_topo';
 
@@ -56,6 +56,42 @@ describe('utilSimplifyLine', () => {
         const line: Pt[] = [[150, -33], [150.001, -33.000001], [150.002, -33]];
         expect(utilSimplifyLine(line, 1)).toEqual([[150, -33], [150.002, -33]]);
         expect(utilSimplifyLine(line, 0.01)).toHaveLength(3);
+    });
+});
+
+describe('utilSmoothLine', () => {
+    it('cuts each corner and keeps the ends', () => {
+        const out = utilSmoothLine([[0, 0], [4, 0], [4, 4]], 1);
+        expect(out).toEqual([[0, 0], [3, 0], [4, 1], [4, 4]]);
+    });
+
+    it('cuts no further than maxCut metres from a corner', () => {
+        const out = utilSmoothLine([[150, -33], [150.01, -33], [150.01, -33.01]], 1, 5);
+        expect(utilLineLength([out[1], [150.01, -33]])).toBeCloseTo(5, 1);
+    });
+
+    it('leaves a straight two-point line alone', () => {
+        expect(utilSmoothLine([[0, 0], [1, 1]])).toEqual([[0, 0], [1, 1]]);
+    });
+});
+
+describe('utilTidyLine', () => {
+    it('drops a zig-zag finer than the line\'s accuracy and keeps the ends', () => {
+        // about 100 m east, wobbling about 1 m either side
+        const line: Pt[] = [];
+        for (let i = 0; i <= 20; i++) line.push([150 + i * 0.00005, -33 + (i % 2 ? 0.00001 : -0.00001)]);
+        const out = utilTidyLine(line);
+        expect(out.length).toBeLessThan(5);
+        expect(out[0]).toEqual(line[0]);
+        expect(out[out.length - 1]).toEqual(line[line.length - 1]);
+    });
+
+    it('keeps a real bend, rounded', () => {
+        const out = utilTidyLine([[150, -33], [150.001, -33], [150.001, -33.001]]);
+        expect(out.length).toBeGreaterThan(3);
+        const corner = utilNearestOnLine(out, [150.001, -33])!;
+        expect(corner.distance).toBeGreaterThan(1);
+        expect(corner.distance).toBeLessThan(6);
     });
 });
 
