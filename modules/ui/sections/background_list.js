@@ -8,6 +8,7 @@ import { uiTooltip } from '../tooltip';
 import { svgIcon } from '../../svg/icon';
 import { uiCmd } from '../cmd';
 import { uiSettingsCustomBackground } from '../settings/custom_background';
+import { uiSettingsCustomSource } from '../settings/custom_source';
 import { uiMapInMap } from '../map_in_map';
 import { uiSection } from '../section';
 
@@ -17,6 +18,12 @@ export function uiSectionBackgroundList(context) {
 
     var _settingsCustomBackground = uiSettingsCustomBackground(context)
         .on('change', customChanged);
+
+    var _settingsCustomSource = uiSettingsCustomSource(context)
+        .on('change', function() {
+            _backgroundList.selectAll('li').remove();
+            section.reRender();
+        });
 
     var section = uiSection('background-list', context)
         .label(() => t.append('background.backgrounds'))
@@ -37,6 +44,20 @@ export function uiSectionBackgroundList(context) {
             .attr('class', 'layer-list layer-background-list')
             .merge(container);
 
+
+        selection.selectAll('.add-custom-source')
+            .data([0])
+            .enter()
+            .append('button')
+            .attr('class', 'add-custom-source')
+            .on('click', function(d3_event) {
+                d3_event.preventDefault();
+                context.container()
+                    .call(_settingsCustomSource.source(null).overlay(false));
+            })
+            .call(svgIcon('#iD-icon-plus', 'inline'))
+            .append('span')
+            .call(t.append('settings.custom_source.add_background'));
 
         // add minimap toggle below list
         var bgExtrasListEnter = selection.selectAll('.bg-extras-list')
@@ -171,7 +192,9 @@ export function uiSectionBackgroundList(context) {
             .sources(context.map().extent(), context.map().zoom(), true)
             .filter(filter)
             .sort(function(a, b) {
-                return a.best() && !b.best() ? -1
+                return a.isUserDefined && !b.isUserDefined ? -1
+                    : b.isUserDefined && !a.isUserDefined ? 1
+                    : a.best() && !b.best() ? -1
                     : b.best() && !a.best() ? 1
                     : d3_descending(a.area(), b.area()) || d3_ascending(a.name(), b.name()) || 0;
             })
@@ -213,7 +236,7 @@ export function uiSectionBackgroundList(context) {
 
         var enter = layerLinks.enter()
             .append('li')
-            .classed('layer-custom', function(d) { return d.id === 'custom'; })
+            .classed('layer-custom', function(d) { return d.id === 'custom' || d.isUserDefined; })
             .classed('best', function(d) { return d.best(); });
 
         var label = enter
@@ -267,6 +290,20 @@ export function uiSectionBackgroundList(context) {
             .on('click', function(d3_event) {
                 d3_event.preventDefault();
                 editCustom();
+            })
+            .call(svgIcon('#iD-icon-more'));
+
+        enter.filter(function(d) { return d.isUserDefined; })
+            .append('button')
+            .attr('class', 'layer-browse')
+            .call(uiTooltip()
+                .title(() => t.append('settings.custom_source.edit'))
+                .placement((localizer.textDirection() === 'rtl') ? 'right' : 'left')
+            )
+            .on('click', function(d3_event, d) {
+                d3_event.preventDefault();
+                context.container()
+                    .call(_settingsCustomSource.source(d));
             })
             .call(svgIcon('#iD-icon-more'));
 

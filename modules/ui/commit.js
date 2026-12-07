@@ -21,7 +21,6 @@ var readOnlyTags = [
     /^changesets_count$/,
     /^created_by$/,
     /^ideditor:/,
-    /^imagery_used$/,
     /^host$/,
     /^locale$/,
     /^warnings:/,
@@ -38,6 +37,7 @@ var hashtagRegex = /([#＃][^\u2000-\u206F\u2E00-\u2E7F\s\\'!"#$%()*,.\/:;<=>?@\
 export function uiCommit(context) {
     var dispatch = d3_dispatch('cancel');
     var _userDetails;
+    var _imageryUsedEdited = false;
     var _selection;
 
     var changesetEditor = uiChangesetEditor(context)
@@ -59,6 +59,7 @@ export function uiCommit(context) {
     }
 
     function initChangeset() {
+        _imageryUsedEdited = false;
 
         // expire stored comment, hashtags, source after cutoff datetime - #3947 #4899
         var commentDate = +prefs('commentDate') || 0;
@@ -136,9 +137,11 @@ export function uiCommit(context) {
 
         var tags = Object.assign({}, context.changeset.tags);   // shallow copy
 
-        // assign tags for imagery used
-        var imageryUsed = context.cleanTagValue(context.history().imageryUsed().join(';'));
-        tags.imagery_used = imageryUsed || 'None';
+        // assign tags for imagery used, unless the user has edited them
+        if (!_imageryUsedEdited) {
+            var imageryUsed = context.cleanTagValue(context.history().imageryUsed().join(';'));
+            tags.imagery_used = imageryUsed || 'None';
+        }
 
         // assign tags for closed issues and notes
         var osmClosed = osm.getClosedIDs();
@@ -478,6 +481,10 @@ export function uiCommit(context) {
 
 
     function changeTags(_, changed, onInput) {
+        if (changed.hasOwnProperty('imagery_used')) {
+            // deleting the tag restores the detected value
+            _imageryUsedEdited = changed.imagery_used !== undefined;
+        }
         if (changed.hasOwnProperty('comment')) {
             if (!onInput) {
                 prefs('comment', changed.comment);

@@ -1007,6 +1007,24 @@ en:
         example: "Example:"
       template:
         placeholder: Enter a URL template
+    custom_source:
+      add_background: Add custom background…
+      add_overlay: Add custom overlay…
+      add_header: Add Custom Imagery
+      edit_header: Edit Custom Imagery
+      edit: Edit custom imagery
+      delete: Delete
+      type: Type
+      type_background: Background
+      type_overlay: Overlay
+      name: Name
+      name_placeholder: e.g. Council aerials 2025
+      template: URL template
+      template_hint: "TMS ({z}/{x}/{y}), WMS ({bbox}, {proj}) and Bing ({u}) templates are supported."
+      min_zoom: Min zoom
+      max_zoom: Max zoom
+      attribution: Attribution
+      attribution_placeholder: Optional, shown on the map
     custom_data:
       tooltip: Edit custom data layer
       header: Custom Map Data Settings

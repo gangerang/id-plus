@@ -97,8 +97,40 @@ export function rendererBackground(context) {
         const custom = rendererBackgroundSource.Custom(template);
         _imageryIndex.backgrounds.unshift(custom);
 
+        loadUserSources().forEach(def => {
+          _imageryIndex.backgrounds.push(rendererBackgroundSource.UserDefined(def));
+        });
+
         return _imageryIndex;
       });
+  }
+
+
+  function loadUserSources() {
+    try {
+      const defs = JSON.parse(prefs('background-user-sources') || '[]');
+      return Array.isArray(defs) ? defs.filter(d => d && d.id && d.template) : [];
+    } catch {
+      return [];
+    }
+  }
+
+
+  function saveUserSources() {
+    const defs = _imageryIndex.backgrounds
+      .filter(d => d.isUserDefined)
+      .map(d => d.definition());
+    prefs('background-user-sources', JSON.stringify(defs));
+  }
+
+
+  function isTemplateBlocked(template) {
+    const osm = context.connection();
+    const blocklists = (osm && osm.imageryBlocklists()) || [];
+    if (blocklists.length) {
+      return blocklists.some(regex => regex.test(template));
+    }
+    return /.*\.google(apis)?\..*\/(vt|kh)[\?\/].*([xyz]=.*){3}.*/.test(template);
   }
 
 
@@ -375,6 +407,64 @@ export function rendererBackground(context) {
   };
 
 
+  background.userSources = () => {
+    if (!_imageryIndex) return [];
+    return _imageryIndex.backgrounds.filter(d => d.isUserDefined);
+  };
+
+
+  // Adds a user-defined source, or replaces the one with the same id
+  background.saveUserSource = (def) => {
+    if (!_imageryIndex) return null;
+    if (!def.id) {
+      def = { ...def, id: 'user-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+    }
+    const source = rendererBackgroundSource.UserDefined(def);
+    source.isBlocked = isTemplateBlocked(def.template);
+
+    const index = _imageryIndex.backgrounds.findIndex(d => d.id === def.id);
+    const previous = index === -1 ? null : _imageryIndex.backgrounds[index];
+    const wasBase = previous && baseLayer.source() === previous;
+    const wasOverlay = previous && _overlayLayers.some(layer => layer.source() === previous);
+
+    if (previous) {
+      background.removeUserSource(previous.id, true);
+      _imageryIndex.backgrounds.splice(index, 0, source);
+    } else {
+      _imageryIndex.backgrounds.push(source);
+    }
+    saveUserSources();
+
+    if (source.overlay) {
+      if (wasBase) background.baseLayerSource(background.findSource('none'));
+      if (wasOverlay || !previous) background.toggleOverlayLayer(source);
+    } else if (wasBase || wasOverlay || !previous) {
+      background.baseLayerSource(source);
+    }
+    dispatch.call('change');
+    return source;
+  };
+
+
+  background.removeUserSource = (id, keepPrefs) => {
+    if (!_imageryIndex) return;
+    const index = _imageryIndex.backgrounds.findIndex(d => d.isUserDefined && d.id === id);
+    if (index === -1) return;
+    const source = _imageryIndex.backgrounds[index];
+
+    _overlayLayers = _overlayLayers.filter(layer => layer.source() !== source);
+    _imageryIndex.backgrounds.splice(index, 1);
+    if (baseLayer.source() === source) {
+      baseLayer.source(background.findSource('none'));
+    }
+    if (!keepPrefs) {
+      saveUserSources();
+      dispatch.call('change');
+      background.updateImagery();
+    }
+  };
+
+
   background.toggleOverlayLayer = (d) => {
     let layer;
     for (let i = 0; i < _overlayLayers.length; i++) {
@@ -386,6 +476,8 @@ export function rendererBackground(context) {
         return;
       }
     }
+
+    if (d.isUserDefined && isTemplateBlocked(d.template())) return;
 
     layer = rendererTileLayer(context)
       .source(d)

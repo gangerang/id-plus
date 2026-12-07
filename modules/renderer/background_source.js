@@ -559,6 +559,72 @@ rendererBackgroundSource.None = function() {
 };
 
 
+function sanitizeTemplate(template) {
+    // sanitize personal connection tokens - #6801
+    var cleaned = template;
+
+    // from query string parameters
+    if (cleaned.indexOf('?') !== -1) {
+        var parts = cleaned.split('?', 2);
+        var qs = utilStringQs(parts[1]);
+
+        ['access_token', 'connectId', 'token', 'Signature', 'apikey', 'api_key', 'key'].forEach(function(param) {
+            if (qs[param]) {
+                qs[param] = '{apikey}';
+            }
+        });
+        cleaned = parts[0] + '?' + utilQsString(qs, true);  // true = soft encode
+    }
+
+    // from wms/wmts api path parameters
+    return cleaned
+        .replace(/token\/(\w+)/, 'token/{apikey}')
+        .replace(/key=(\w+)/, 'key={apikey}');
+}
+
+
+rendererBackgroundSource.UserDefined = function(def) {
+    var source = rendererBackgroundSource({
+        id: def.id,
+        name: def.name,
+        template: def.template,
+        overlay: !!def.overlay,
+        zoomExtent: [def.minZoom || 0, def.maxZoom || 22],
+        terms_text: def.attribution || undefined
+    });
+    var _def = { ...def };
+
+    source.isUserDefined = true;
+
+    source.definition = function() {
+        return { ..._def };
+    };
+
+    source.name = function() {
+        return _def.name || sanitizeTemplate(_def.template);
+    };
+
+    source.label = function() {
+        var name = source.name();
+        return function(selection) { selection.text(name); };
+    };
+
+    source.hasDescription = function() {
+        return false;
+    };
+
+    source.description = function() {
+        return function(selection) { selection.text(sanitizeTemplate(_def.template)); };
+    };
+
+    source.imageryUsed = function() {
+        return _def.name || ('Custom (' + sanitizeTemplate(_def.template) + ' )');
+    };
+
+    return source;
+};
+
+
 rendererBackgroundSource.Custom = function(template) {
     var source = rendererBackgroundSource({ id: 'custom', template: template });
 

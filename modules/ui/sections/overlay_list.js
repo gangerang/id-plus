@@ -4,9 +4,11 @@ import {
     select as d3_select
 } from 'd3-selection';
 
-import { t } from '../../core/localizer';
+import { t, localizer } from '../../core/localizer';
+import { svgIcon } from '../../svg/icon';
 import { uiTooltip } from '../tooltip';
 import { uiSection } from '../section';
+import { uiSettingsCustomSource } from '../settings/custom_source';
 
 export function uiSectionOverlayList(context) {
 
@@ -15,6 +17,12 @@ export function uiSectionOverlayList(context) {
         .disclosureContent(renderDisclosureContent);
 
     var _overlayList = d3_select(null);
+
+    var _settingsCustomSource = uiSettingsCustomSource(context)
+        .on('change', function() {
+            _overlayList.selectAll('li').remove();
+            section.reRender();
+        });
 
     function setTooltips(selection) {
         selection.each(function(d, i, nodes) {
@@ -72,7 +80,8 @@ export function uiSectionOverlayList(context) {
             .remove();
 
         var enter = layerLinks.enter()
-            .append('li');
+            .append('li')
+            .classed('layer-custom', function(d) { return d.isUserDefined; });
 
         var label = enter
             .append('label');
@@ -87,6 +96,20 @@ export function uiSectionOverlayList(context) {
             .append('span')
             .each(function(d) { d.label()(d3_select(this)); });
 
+        enter.filter(function(d) { return d.isUserDefined; })
+            .append('button')
+            .attr('class', 'layer-browse')
+            .call(uiTooltip()
+                .title(() => t.append('settings.custom_source.edit'))
+                .placement((localizer.textDirection() === 'rtl') ? 'right' : 'left')
+            )
+            .on('click', function(d3_event, d) {
+                d3_event.preventDefault();
+                context.container()
+                    .call(_settingsCustomSource.source(d));
+            })
+            .call(svgIcon('#iD-icon-more'));
+
 
         layerList.selectAll('li')
             .sort(sortSources);
@@ -96,7 +119,9 @@ export function uiSectionOverlayList(context) {
 
 
         function sortSources(a, b) {
-            return a.best() && !b.best() ? -1
+            return a.isUserDefined && !b.isUserDefined ? -1
+                : b.isUserDefined && !a.isUserDefined ? 1
+                : a.best() && !b.best() ? -1
                 : b.best() && !a.best() ? 1
                 : d3_descending(a.area(), b.area()) || d3_ascending(a.name(), b.name()) || 0;
         }
@@ -114,6 +139,20 @@ export function uiSectionOverlayList(context) {
 
         _overlayList
             .call(drawListItems, 'checkbox', chooseOverlay, function(d) { return !d.isHidden() && d.overlay; });
+
+        selection.selectAll('.add-custom-source')
+            .data([0])
+            .enter()
+            .append('button')
+            .attr('class', 'add-custom-source')
+            .on('click', function(d3_event) {
+                d3_event.preventDefault();
+                context.container()
+                    .call(_settingsCustomSource.source(null).overlay(true));
+            })
+            .call(svgIcon('#iD-icon-plus', 'inline'))
+            .append('span')
+            .call(t.append('settings.custom_source.add_overlay'));
     }
 
     context.background()
