@@ -1,7 +1,7 @@
 import { PbfReader } from 'pbf';
 import { VectorTile } from '@mapbox/vector-tile';
 
-import { utilClipLine, utilStitchLines, type Piece, type Pt } from '../util/trace_lines';
+import { utilClipLine, utilSplitLines, utilStitchLines, type Piece, type Pt } from '../util/trace_lines';
 
 // Streams from the Bushwalkers Topo vector tiles, for tracing. The tiles hold the NSW lines unsimplified at
 // zoom 14, cut at tile edges, so each tile's pieces are trimmed to the tile and joined back up.
@@ -129,7 +129,10 @@ export function rendererTraceTopo(styleURL: string) {
             const props = new Map<string, TraceLine['props']>();
             tiles.forEach(t => t.props.forEach((v, k) => props.set(k, v)));
             const onEdge = (p: Pt) => [p[0], p[1]].some(v => Math.abs(v / 4096 - Math.round(v / 4096)) < 1e-6);
-            return utilStitchLines(tiles.flatMap(t => t.pieces), onEdge)
+            // the tiles merge two headwaters into one line through the start of the stream they form
+            const order = (piece: { key: string }) => Number(props.get(piece.key)?.order) || 0;
+            const stitched = utilStitchLines(tiles.flatMap(t => t.pieces), onEdge);
+            return utilSplitLines(stitched, (line, other) => order(other) > order(line))
                 .map(line => ({ coords: line.coords.map(toLonLat), props: props.get(line.key)! }));
         });
     }

@@ -1,6 +1,6 @@
 import {
     utilClipLine, utilDensifyLine, utilFollowLines, utilLineLength, utilMeasureOnLine, utilNearestOnLine,
-    utilSimplifyLine, utilSliceLine, utilSmoothLine, utilStitchLines, utilTidyLine, utilUncoveredRun, type Pt
+    utilSimplifyLine, utilSliceLine, utilSmoothLine, utilSplitLines, utilStitchLines, utilTidyLine, utilUncoveredRun, type Pt
 } from '../../../modules/util/trace_lines';
 import { traceStreamTags } from '../../../modules/renderer/trace_topo';
 
@@ -16,6 +16,23 @@ describe('utilClipLine', () => {
 
     it('drops a line wholly outside', () => {
         expect(utilClipLine([[-5, -5], [-1, -1]], 0, 10)).toEqual([]);
+    });
+});
+
+describe('utilSplitLines', () => {
+    const higher = (line: { order: number }, other: { order: number }) => other.order > line.order;
+
+    it('splits two headwaters joined through the start of the stream they form', () => {
+        const u = { order: 1, coords: [[0, 10], [5, 5], [10, 10]] as Pt[] };
+        const stem = { order: 2, coords: [[5, 5], [5, 0]] as Pt[] };
+        const out = utilSplitLines([u, stem], higher);
+        expect(out.map(l => l.coords)).toEqual([[[0, 10], [5, 5]], [[5, 5], [10, 10]], [[5, 5], [5, 0]]]);
+    });
+
+    it('leaves a stream whole where a tributary joins it', () => {
+        const main = { order: 2, coords: [[0, 0], [5, 0], [10, 0]] as Pt[] };
+        const tributary = { order: 1, coords: [[5, 5], [5, 0]] as Pt[] };
+        expect(utilSplitLines([main, tributary], higher)).toEqual([main, tributary]);
     });
 });
 

@@ -98,6 +98,33 @@ export function utilStitchLines(pieces: Piece[], joinable: (p: Pt) => boolean): 
 }
 
 
+// Cuts each line at its inner points where another line ends and `cuts(line, other)` says so.
+export function utilSplitLines<T extends { coords: Pt[] }>(lines: T[], cuts: (line: T, other: T) => boolean): T[] {
+    const pointKey = (p: Pt) => p[0] + ',' + p[1];
+    const ends = new Map<string, T[]>();
+    for (const line of lines) {
+        for (const p of [line.coords[0], line.coords[line.coords.length - 1]]) {
+            const list = ends.get(pointKey(p));
+            if (list) list.push(line);
+            else ends.set(pointKey(p), [line]);
+        }
+    }
+    const out: T[] = [];
+    for (const line of lines) {
+        let from = 0;
+        for (let i = 1; i < line.coords.length - 1; i++) {
+            const others = ends.get(pointKey(line.coords[i])) || [];
+            if (others.some(other => other !== line && cuts(line, other))) {
+                out.push({ ...line, coords: line.coords.slice(from, i + 1) });
+                from = i;
+            }
+        }
+        out.push(from ? { ...line, coords: line.coords.slice(from) } : line);
+    }
+    return out;
+}
+
+
 // metres east and north of `origin`
 function toMeters(p: Pt, origin: Pt): Pt {
     const k = Math.PI / 180 * 6378137;
