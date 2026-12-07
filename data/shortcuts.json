@@ -208,6 +208,10 @@
             "text": "shortcuts.editing.drawing.trace"
           },
           {
+            "shortcuts": ["5"],
+            "text": "shortcuts.editing.drawing.follow"
+          },
+          {
             "shortcuts": ["modes.add_note.key"],
             "text": "shortcuts.editing.drawing.add_note"
           },

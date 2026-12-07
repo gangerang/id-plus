@@ -66,15 +66,25 @@ en:
       already: "That stretch is already in OpenStreetMap. Press K, or right-click it, to align it to the topo."
       not_loaded: "OpenStreetMap data hasn't loaded here yet. Zoom in or wait for it."
       too_short: Nothing long enough to add here.
+    follow:
+      title: Follow
+      description: "Click where a stream starts, move along it, and click where it ends. The line keeps to the Bushwalkers Topo stream where there is one and to the valley floor elsewhere. Start at the end of a waterway to extend it, or start and finish on one to realign that stretch. Backspace drops the last stretch, Esc cancels."
+      annotation: Added a stream along the valley floor.
+      extended: Extended a waterway along the valley floor.
+      aligned: Realigned a stretch of waterway along the valley floor.
+      too_short: Nothing long enough to add here.
+      out_of_order: "Its junctions don't fall in order along the new line, so that stretch can't be realigned safely."
   operations:
     _unavailable:
       Cannot perform “{operation}” on currently selected features.
     align_topo:
       title: Align to topo
       key: K
-      description: Move this waterway onto the line the Bushwalkers Topo has for it, keeping its junctions and tagged points. Any stretch the topo doesn't cover stays where it is.
+      description: "Move this waterway onto the line the Bushwalkers Topo has for it, keeping its junctions and tagged points. Any stretch the topo doesn't cover stays where it is. Where the topo has no stream beside it, it's moved onto the valley floor instead."
       annotation: Aligned a waterway to the Bushwalkers Topo.
-      not_found: No Bushwalkers Topo stream runs beside any stretch of this waterway closely enough to align it.
+      annotation_terrain: Aligned a waterway to the valley floor.
+      not_found: "No Bushwalkers Topo stream runs beside this waterway, and no valley floor could be found along it."
+      too_long: "There's no topo stream beside this waterway, and it's too long to align to the valley floor in one go. Split it first."
       out_of_order: "Its junctions don't fall in order along the topo stream, so it can't be aligned safely."
       not_downloaded: This can't be aligned because parts of it have not yet been downloaded.
       connected_to_hidden: This can't be aligned because it is connected to a hidden feature.
@@ -2295,6 +2305,7 @@ en:
         add_line: "'Add line' mode"
         add_area: "'Add area' mode"
         trace: "'Trace' mode, for streams from the Bushwalkers Topo"
+        follow: "'Follow' mode, for drawing a stream along the topo or the valley floor"
         add_note: "'Add note' mode"
         place_point: "Place a point or note"
         disable_snap: "Hold to disable point snapping"

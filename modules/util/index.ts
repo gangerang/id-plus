@@ -18,3 +18,4 @@ export {
     utilClipLine, utilDensifyLine, utilFollowLines, utilLineLength, utilMeasureOnLine, utilNearestOnLine,
     utilSimplifyLine, utilSliceLine, utilSmoothLine, utilSplitLines, utilStitchLines, utilTidyLine, utilUncoveredRun
 } from './trace_lines';
+export { utilValleyPath } from './valley_path';

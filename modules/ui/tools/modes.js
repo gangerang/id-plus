@@ -7,6 +7,7 @@ import {
     modeAddLine,
     modeAddPoint,
     modeBrowse,
+    modeFollow,
     modeTrace
 } from '../../modes';
 
@@ -45,7 +46,8 @@ export function uiToolDrawModes(context) {
             preset: presetManager.item('area'),
             key: '3'
         }),
-        modeTrace(context)
+        modeTrace(context),
+        modeFollow(context)
     ];
 
 
@@ -70,6 +72,7 @@ export function uiToolDrawModes(context) {
             if (mode.id === context.mode().id) {
                 context.enter(modeBrowse(context));
             } else {
+                mode.target?.(context.selectedIDs());
                 context.enter(mode);
             }
         });
@@ -117,6 +120,7 @@ export function uiToolDrawModes(context) {
                     if (d.id === currMode) {
                         context.enter(modeBrowse(context));
                     } else {
+                        d.target?.(context.selectedIDs());
                         context.enter(d);
                     }
                 })

@@ -2,6 +2,7 @@ import { t } from '../core/localizer';
 import { behaviorOperation } from '../behavior/operation';
 import { geoExtent } from '../geo';
 import { osmNode } from '../osm';
+import { traceElevationSource } from '../renderer/trace_elevation';
 import { traceTopoSource } from '../renderer/trace_topo';
 import {
     utilFollowLines, utilLineLength, utilMeasureOnLine, utilSliceLine, utilTidyLine
@@ -9,6 +10,7 @@ import {
 
 const ICON = '#iD-waterway-stream';
 const SOURCE_LABEL = 'NSW Spatial Services Hydro Line';
+const ELEVATION_LABEL = 'Bushwalking Maps elevation';
 // how far the topo stream may be from the OSM one: further when the names agree
 const WITHIN_NAMED_M = 75;
 const WITHIN_M = 40;
@@ -16,13 +18,16 @@ const WITHIN_M = 40;
 const GAP_M = 2;
 // kept nodes that land on the same point are spread this far apart along the path
 const SPREAD_M = 1;
+// how far the valley floor may be from a waterway with no topo stream beside it
+const VALLEY_CORRIDOR_M = 35;
+const MAX_TERRAIN_M = 3000;
 
 
 // Moves the stretch of a way from `start` to `end` metres along it onto `path`. Nodes outside the stretch stay as
 // they are. Inside it, the way's ends and every node that matters elsewhere (tagged, shared with another way, in a
 // relation) stay, moved onto the path; the rest are replaced by the path's own vertices. Null when the kept nodes
 // don't follow the path in order.
-function alignAction(graph, way, follow) {
+export function alignWayAction(graph, way, follow) {
     const { path, start, end } = follow;
     const nodes = graph.childNodes(way);
     const last = nodes.length - 1;
@@ -34,9 +39,14 @@ function alignAction(graph, way, follow) {
         return along;
     });
     const inside = measures.map(m => m >= start - 0.5 && m <= end + 0.5);
-    const first = inside.indexOf(true);
-    const final = inside.lastIndexOf(true);
-    if (first === -1) return null;
+    let first = inside.indexOf(true);
+    let final = inside.lastIndexOf(true);
+    if (first === -1) {
+        // the whole stretch lies between two nodes: the path goes in between them
+        first = measures.findIndex(m => m > end);
+        if (first <= 0) return null;
+        final = first - 1;
+    }
 
     const keep = nodes.map((n, i) => i === 0 || i === last || n.hasInterestingTags() ||
         graph.parentWays(n).length > 1 || graph.parentRelations(n).length > 0);
@@ -124,6 +134,45 @@ export function operationAlignTopo(context, selectedIDs) {
     }
 
 
+    function apply(graph, way, follow, label, annotation) {
+        follow.path = utilTidyLine(follow.path);
+        const action = alignWayAction(graph, way, follow);
+        if (!action) {
+            flash('out_of_order');
+            return;
+        }
+        const history = context.history();
+        const used = history.currentImageryUsed();
+        history.imageryUsed(used.concat(label));
+        context.perform(action, annotation);
+        history.imageryUsed(used);
+        context.validator().validate();
+    }
+
+
+    // without a topo stream beside it, the whole way moves onto the valley floor it runs along
+    function alignToTerrain(graph, way, coords) {
+        const dem = traceElevationSource(context);
+        if (!dem) {
+            flash('not_found');
+            return;
+        }
+        const length = utilLineLength(coords);
+        if (length > MAX_TERRAIN_M) {
+            flash('too_long');
+            return;
+        }
+        dem.valley(coords, { corridor: VALLEY_CORRIDOR_M }).then(path => {
+            if (context.graph() !== graph) return;
+            if (!path) {
+                flash('not_found');
+                return;
+            }
+            apply(graph, way, { path: path, start: 0, end: length }, ELEVATION_LABEL, t('operations.align_topo.annotation_terrain'));
+        });
+    }
+
+
     const operation = function() {
         const graph = context.graph();
         const way = graph.entity(entity.id);
@@ -136,23 +185,8 @@ export function operationAlignTopo(context, selectedIDs) {
                 const named = way.tags.name ? lines.filter(l => l.props.name === way.tags.name) : [];
                 const follow = named.length ? utilFollowLines(named.map(l => l.coords), coords, WITHIN_NAMED_M)
                     : utilFollowLines(lines.map(l => l.coords), coords, WITHIN_M);
-                if (!follow) {
-                    flash('not_found');
-                    return;
-                }
-                follow.path = utilTidyLine(follow.path);
-                const action = alignAction(graph, way, follow);
-                if (!action) {
-                    flash('out_of_order');
-                    return;
-                }
-
-                const history = context.history();
-                const used = history.currentImageryUsed();
-                history.imageryUsed(used.concat(SOURCE_LABEL));
-                context.perform(action, operation.annotation());
-                history.imageryUsed(used);
-                context.validator().validate();
+                if (follow) apply(graph, way, follow, SOURCE_LABEL, operation.annotation());
+                else alignToTerrain(graph, way, coords);
             })
             .catch(err => {
                 console.error(err);

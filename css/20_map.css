@@ -486,3 +486,42 @@ g.auxiliary path.preview {
     stroke-width: 6;
     stroke-opacity: 0.9;
 }
+.layer-follow path.follow-target {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 9;
+    stroke-opacity: 0.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.layer-follow path.follow-line {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.layer-follow path.follow-line.topo {
+    stroke: #ffe14d;
+}
+.layer-follow path.follow-line.terrain {
+    stroke: #ff8a1f;
+}
+.layer-follow path.follow-line.free {
+    stroke: #ff4fd8;
+    stroke-dasharray: 6, 4;
+}
+.layer-follow circle.follow-snap {
+    fill: #fff;
+    stroke: #222;
+    stroke-width: 2;
+}
+.layer-follow circle.follow-snap.end,
+.layer-follow circle.follow-snap.on {
+    fill: #22b3ff;
+}
+.layer-follow circle.follow-snap.topo {
+    fill: #ffe14d;
+}
+.layer-follow circle.follow-snap.terrain {
+    fill: #ff8a1f;
+}
