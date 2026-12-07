@@ -248005,6 +248005,48 @@
     "icon": "https://cdn.tnris.org/images/tnris_logo.svg"
   },
   {
+    "id": "strava-heatmap-all",
+    "name": "Strava heatmap",
+    "type": "tms",
+    "template": "https://strava-heat.ajallchin.workers.dev/{strava_key}/heat/all/{zoom}/{x}/{y}.png",
+    "category": "other",
+    "zoomExtent": [2, 22],
+    "terms_url": "https://www.strava.com/maps/global-heatmap",
+    "terms_text": "Heatmap © Strava",
+    "description": "Where people go, from the activities of every sport on Strava",
+    "overlay": true,
+    "tileSize": 512,
+    "mapStyle": "heatmap"
+  },
+  {
+    "id": "strava-heatmap-ride",
+    "name": "Strava heatmap: cycling",
+    "type": "tms",
+    "template": "https://strava-heat.ajallchin.workers.dev/{strava_key}/heat/ride/{zoom}/{x}/{y}.png",
+    "category": "other",
+    "zoomExtent": [2, 22],
+    "terms_url": "https://www.strava.com/maps/global-heatmap",
+    "terms_text": "Heatmap © Strava",
+    "description": "Where people ride, from Strava's cycle sports",
+    "overlay": true,
+    "tileSize": 512,
+    "mapStyle": "heatmap"
+  },
+  {
+    "id": "strava-heatmap-run",
+    "name": "Strava heatmap: foot sports",
+    "type": "tms",
+    "template": "https://strava-heat.ajallchin.workers.dev/{strava_key}/heat/run/{zoom}/{x}/{y}.png",
+    "category": "other",
+    "zoomExtent": [2, 22],
+    "terms_url": "https://www.strava.com/maps/global-heatmap",
+    "terms_text": "Heatmap © Strava",
+    "description": "Where people run, walk and hike, from Strava's foot sports",
+    "overlay": true,
+    "tileSize": 512,
+    "mapStyle": "heatmap"
+  },
+  {
     "id": "Stuttgart-latest",
     "name": "Stuttgart Luftbild Stadtmessungsamt",
     "type": "wms",

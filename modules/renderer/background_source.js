@@ -126,10 +126,11 @@ export function rendererBackgroundSource(data) {
     };
 
 
-    // a named MapLibre style: 'shortbread', 'shortbread-features', 'hillshade', 'terrain' or 'contours',
+    // a named MapLibre style: 'shortbread', 'shortbread-features', 'hillshade', 'terrain', 'contours' or 'heatmap',
     // or 'overlay' to draw only the lines and labels of a style.json source
     source.mapStyle = function() {
         if (data.mapStyle) return data.mapStyle;
+        if (/\/heat\/\w+\/\{z(oom)?\}\/\{x\}\/\{y\}\.png/.test(source.template())) return 'heatmap';
         if (/\/shortbread/.test(source.template())) return 'shortbread';
         return null;
     };

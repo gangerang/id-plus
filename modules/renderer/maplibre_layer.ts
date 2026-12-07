@@ -3,9 +3,10 @@ import { geoRawMercator, geoScaleToZoom } from '../geo';
 import { utilPMTilesArchive, utilPMTilesHeader, utilPMTilesIsVector, utilPMTilesVectorLayers } from '../util/pmtiles';
 import { utilDecodeVectorTile, utilMergeVectorTiles } from '../util/vector_tile_merge';
 import {
-    CONTOUR_THRESHOLDS, POI_IMAGES, VECTOR_DEFAULT_COLOR, contourStyle, demSource, hillshadeStyle, mapLibreTiles,
+    CONTOUR_THRESHOLDS, POI_IMAGES, VECTOR_DEFAULT_COLOR, contourStyle, demSource, heatmapStyle, hillshadeStyle, mapLibreTiles,
     poiImageName, rasterStyle, shortbreadFeaturesStyle, shortbreadTracksStyle, singleColorStyle, terrainStyle
 } from './maplibre_styles';
+import { HEATMAP_PALETTES } from './heatmap_palettes';
 
 // Draws a background or overlay source with MapLibre GL, in place of iD's <img> tiles.
 // The MapLibre map is kept in step with iD's projection, including while the map is being dragged or zoomed.
@@ -58,6 +59,7 @@ const _rasterSources = new Map<string, Source>();
 const _rasterKeys = new WeakMap<Source, string>();
 const _refused = new Set<string>();   // templates of servers that don't allow cross-origin use
 const _styles = new Map<string, Promise<StyleSpecification>>();
+const HEATMAP_MAX_ZOOM = 15;   // Strava's 512 px heatmap tiles stop at z15
 
 
 function loadMapLibre(): Promise<MapLibreModule> {
@@ -325,6 +327,18 @@ async function remoteStyle(lib: MapLibreModule, url: string, overlay: boolean): 
 }
 
 
+// Strava heatmap tiles, coloured with the palette named after the URL's `#`, orange by default
+function heatmap(template: string): StyleSpecification {
+    const [url, name] = template.split('#');
+    const hex = HEATMAP_PALETTES[name] ?? HEATMAP_PALETTES.orange;
+    const colors = Array.from({ length: 256 }, (_, v) => {
+        const [r, g, b, a] = [0, 2, 4, 6].map(i => parseInt(hex.slice(v * 8 + i, v * 8 + i + 2), 16));
+        return `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`;
+    });
+    return heatmapStyle(mapLibreTiles(url).tiles, HEATMAP_MAX_ZOOM, colors);
+}
+
+
 export async function rendererMapLibreStyle(source: Source, center: [number, number], zoom: number): Promise<StyleSpecification> {
     const lib = await loadMapLibre();
     const template = source.template();
@@ -347,6 +361,7 @@ export async function rendererMapLibreStyle(source: Source, center: [number, num
 
     const mapStyle = source.mapStyle();
     if (source.isMapStyleURL()) return remoteStyle(lib, template, mapStyle === 'overlay');
+    if (mapStyle === 'heatmap') return heatmap(template);
     if (!mapStyle && !source.isVectorTiles()) {
         return rasterStyle({
             type: 'raster',

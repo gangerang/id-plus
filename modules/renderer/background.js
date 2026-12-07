@@ -10,6 +10,7 @@ import { prefs } from '../core/preferences';
 import { fileFetcher } from '../core/file_fetcher';
 import { geoMetersToOffset, geoOffsetToMeters, geoExtent } from '../geo';
 import { rendererBackgroundSource } from './background_source';
+import { stravaHeatKey } from '../../config/id.js';
 import { rendererTileLayer } from './tile_layer';
 import { utilAesDecrypt, utilStringQs } from '../util';
 import { utilRebind } from '../util/rebind';
@@ -45,6 +46,13 @@ export function rendererBackground(context) {
     return fileFetcher.get('imagery')
       .then(async sources => {
         if (_imageryIndex) return _imageryIndex;
+
+        // sources on the Strava heatmap proxy get its key, or are left out when the build has none
+        sources = sources
+          .filter(source => !source.template?.includes('{strava_key}') || stravaHeatKey)
+          .map(source => source.template?.includes('{strava_key}')
+            ? { ...source, template: source.template.replace('{strava_key}', stravaHeatKey) }
+            : source);
 
         const featuresById = {};
         // use which-polygon to support efficient index and querying for imagery

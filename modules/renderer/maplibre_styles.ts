@@ -424,3 +424,28 @@ export const CONTOUR_THRESHOLDS: Record<number, [number, number]> = {
     13: [20, 100],
     14: [10, 50]
 };
+
+
+// Strava heatmap tiles are gray, their brightness from 0 to 255 picking one of 256 colours. Read as elevation
+// data with only the red channel, the brightness is the elevation, which `color-relief` colours.
+export function heatmapStyle(tiles: string[], maxzoom: number, colors: string[]): StyleSpecification {
+    const stops: (number | string)[] = [];
+    for (let v = 0; v <= 255; v = v === 248 ? 255 : v + 8) stops.push(v, colors[v]);
+    return style(
+        {
+            heat: {
+                type: 'raster-dem', tiles: tiles, tileSize: 512, maxzoom: maxzoom,
+                encoding: 'custom', redFactor: 1, greenFactor: 0, blueFactor: 0, baseShift: 0
+            }
+        },
+        [{
+            id: 'heat',
+            type: 'color-relief',
+            source: 'heat',
+            paint: {
+                'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...stops] as ExpressionSpecification,
+                'color-relief-opacity': 0.9
+            }
+        }]
+    );
+}
