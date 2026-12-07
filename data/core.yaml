@@ -58,9 +58,26 @@ en:
       description: Pan and zoom the map.
     drag_node:
       connected_to_hidden: This can't be edited because it is connected to a hidden feature.
+    trace:
+      title: Trace
+      description: "Click a stream on the Bushwalkers Topo to add it to OpenStreetMap, joined to the waterways already there."
+      annotation: Traced a stream from the Bushwalkers Topo.
+      none: "No stream on the topo here. Hover until one lights up, then click."
+      already: "That stretch is already in OpenStreetMap. Press K, or right-click it, to align it to the topo."
+      not_loaded: "OpenStreetMap data hasn't loaded here yet. Zoom in or wait for it."
+      too_short: Nothing long enough to add here.
   operations:
     _unavailable:
       Cannot perform “{operation}” on currently selected features.
+    align_topo:
+      title: Align to topo
+      key: K
+      description: Move this waterway onto the line the Bushwalkers Topo has for it, keeping its junctions and tagged points. Any stretch the topo doesn't cover stays where it is.
+      annotation: Aligned a waterway to the Bushwalkers Topo.
+      not_found: No Bushwalkers Topo stream runs beside any stretch of this waterway closely enough to align it.
+      out_of_order: "Its junctions don't fall in order along the topo stream, so it can't be aligned safely."
+      not_downloaded: This can't be aligned because parts of it have not yet been downloaded.
+      connected_to_hidden: This can't be aligned because it is connected to a hidden feature.
     add:
       annotation:
         point: Added a point.
@@ -2277,6 +2294,7 @@ en:
         add_point: "'Add point' mode"
         add_line: "'Add line' mode"
         add_area: "'Add area' mode"
+        trace: "'Trace' mode, for streams from the Bushwalkers Topo"
         add_note: "'Add note' mode"
         place_point: "Place a point or note"
         disable_snap: "Hold to disable point snapping"
@@ -2299,6 +2317,7 @@ en:
         rotate: "Rotate selected features"
         orthogonalize: "Square corners of a line or area"
         straighten: "Straighten a line or points"
+        align_topo: "Align a waterway to the Bushwalkers Topo"
         circularize: "Circularize a closed line or area"
         reflect_long: "Flip features across the longer axis"
         reflect_short: "Flip features across the shorter axis"

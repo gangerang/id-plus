@@ -6,7 +6,8 @@ import {
     modeAddArea,
     modeAddLine,
     modeAddPoint,
-    modeBrowse
+    modeBrowse,
+    modeTrace
 } from '../../modes';
 
 import { presetManager } from '../../presets';
@@ -43,7 +44,8 @@ export function uiToolDrawModes(context) {
             description: t.append('modes.add_area.description'),
             preset: presetManager.item('area'),
             key: '3'
-        })
+        }),
+        modeTrace(context)
     ];
 
 
@@ -128,7 +130,7 @@ export function uiToolDrawModes(context) {
             buttonsEnter
                 .each(function(d) {
                     d3_select(this)
-                        .call(svgIcon('#iD-icon-' + d.button));
+                        .call(svgIcon(d.icon || '#iD-icon-' + d.button));
                 });
 
             buttonsEnter

@@ -469,3 +469,20 @@ g.auxiliary path.preview {
 .highlight-edited path.area.shadow.geometry-edited {
     stroke: rgb(255, 126, 46);
 }
+
+.layer-trace {
+    pointer-events: none;
+}
+.layer-trace path.trace-line {
+    fill: none;
+    stroke: #22b3ff;
+    stroke-width: 2;
+    stroke-opacity: 0.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.layer-trace path.trace-line.hover {
+    stroke: #ffe14d;
+    stroke-width: 6;
+    stroke-opacity: 0.9;
+}

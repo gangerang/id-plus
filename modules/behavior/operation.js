@@ -18,7 +18,7 @@ export function behaviorOperation(context) {
         if (!_operation.available()) {
             context.ui().flash
                 .duration(4000)
-                .iconName('#iD-operation-' + _operation.id)
+                .iconName(_operation.icon?.() || '#iD-operation-' + _operation.id)
                 .iconClass('operation disabled')
                 .label(t.append('operations._unavailable', {
                     operation: t.append(`operations.${_operation.id}.title`) || _operation.id
@@ -37,13 +37,13 @@ export function behaviorOperation(context) {
 
             context.ui().flash
                 .duration(4000)
-                .iconName('#iD-operation-' + _operation.id)
+                .iconName(_operation.icon?.() || '#iD-operation-' + _operation.id)
                 .iconClass('operation disabled')
                 .label(_operation.tooltip())();
         } else {
             context.ui().flash
                 .duration(2000)
-                .iconName('#iD-operation-' + _operation.id)
+                .iconName(_operation.icon?.() || '#iD-operation-' + _operation.id)
                 .iconClass('operation')
                 .label(_operation.annotation() || _operation.title)();
 

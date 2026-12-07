@@ -14,3 +14,7 @@ export { utilTiler } from './tiler';
 export { utilTriggerEvent } from './trigger_event';
 export { dmsCoordinatePair } from './units';
 export { dmsMatcher } from './units';
+export {
+    utilClipLine, utilDensifyLine, utilFollowLines, utilLineLength, utilMeasureOnLine, utilNearestOnLine,
+    utilSimplifyLine, utilSliceLine, utilStitchLines, utilUncoveredRun
+} from './trace_lines';

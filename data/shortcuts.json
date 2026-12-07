@@ -204,6 +204,10 @@
             "text": "shortcuts.editing.drawing.add_area"
           },
           {
+            "shortcuts": ["4"],
+            "text": "shortcuts.editing.drawing.trace"
+          },
+          {
             "shortcuts": ["modes.add_note.key"],
             "text": "shortcuts.editing.drawing.add_note"
           },
@@ -328,6 +332,10 @@
           {
             "shortcuts": ["operations.straighten.key"],
             "text": "shortcuts.editing.operations.straighten"
+          },
+          {
+            "shortcuts": ["operations.align_topo.key"],
+            "text": "shortcuts.editing.operations.align_topo"
           },
           {
             "shortcuts": ["operations.circularize.key"],

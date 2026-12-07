@@ -408,6 +408,12 @@ export class coreHistory extends EventDispatcher<EventMap> {
         }
 
 
+        // the sources the next edit will be recorded with
+        currentImageryUsed() {
+            return this._imageryUsed.slice();
+        }
+
+
         photoOverlaysUsed(sources?: string[]) {
             if (sources) {
                 this._photoOverlaysUsed = sources;

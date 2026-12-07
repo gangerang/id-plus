@@ -182,7 +182,7 @@ export function uiEditMenu(context) {
                     // there are no tooltips for touch interactions so flash feedback instead
                     context.ui().flash
                         .duration(4000)
-                        .iconName('#iD-operation-' + operation.id)
+                        .iconName(operation.icon?.() || '#iD-operation-' + operation.id)
                         .iconClass('operation disabled')
                         .label(operation.tooltip())();
                 }
@@ -191,7 +191,7 @@ export function uiEditMenu(context) {
                     lastPointerUpType === 'pen') {
                     context.ui().flash
                         .duration(2000)
-                        .iconName('#iD-operation-' + operation.id)
+                        .iconName(operation.icon?.() || '#iD-operation-' + operation.id)
                         .iconClass('operation')
                         .label(operation.annotation() || operation.title)();
                 }
