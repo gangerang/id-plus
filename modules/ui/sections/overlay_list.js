@@ -9,6 +9,8 @@ import { svgIcon } from '../../svg/icon';
 import { uiTooltip } from '../tooltip';
 import { uiSection } from '../section';
 import { uiSettingsCustomSource } from '../settings/custom_source';
+import { HEATMAP_ACTIVITIES } from '../../renderer/background_source';
+import { HEATMAP_PALETTES } from '../../renderer/heatmap_palettes';
 
 export function uiSectionOverlayList(context) {
 
@@ -94,7 +96,13 @@ export function uiSectionOverlayList(context) {
 
         label
             .append('span')
-            .each(function(d) { d.label()(d3_select(this)); });
+            .each(function(d) {
+                if (isHeatmap(d)) {
+                    renderHeatmapOptions(d3_select(this), d);
+                } else {
+                    d.label()(d3_select(this));
+                }
+            });
 
         enter.filter(function(d) { return d.isUserDefined; })
             .append('button')
@@ -126,6 +134,41 @@ export function uiSectionOverlayList(context) {
                 : d3_descending(a.area(), b.area()) || d3_ascending(a.name(), b.name()) || 0;
         }
     }
+
+    function isHeatmap(d) {
+        return !d.isUserDefined && d.mapStyle && d.mapStyle() === 'heatmap';
+    }
+
+
+    // A Strava heatmap's name, then selects for its sport and colour, like the dates of dated imagery
+    function renderHeatmapOptions(selection, d) {
+        selection.append('span').text(d.name() + ' ');
+        const choices = [
+            ['activity', HEATMAP_ACTIVITIES],
+            ['palette', Object.keys(HEATMAP_PALETTES)]
+        ];
+        for (const [option, values] of choices) {
+            selection.append('select')
+                .attr('class', `heatmap-${option}`)
+                .attr('aria-label', t(`background.heatmap.${option}.label`))
+                .on('change', function(d3_event) {
+                    d.heatmapOptions({ ...d.heatmapOptions(), [option]: this.value });
+                    if (!context.background().showsLayer(d)) {
+                        chooseOverlay(d3_event, d);
+                    }
+                    context.map().pan([0, 0]);
+                })
+                .selectAll('option')
+                .data(values)
+                .enter()
+                .append('option')
+                .attr('value', value => value)
+                .property('selected', value => d.heatmapOptions()[option] === value)
+                .text(value => t(`background.heatmap.${option}.${value}`));
+            selection.append('span').text(' ');
+        }
+    }
+
 
     function renderDisclosureContent(selection) {
 

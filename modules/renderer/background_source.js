@@ -2,6 +2,7 @@ import { geoArea as d3_geoArea, geoMercatorRaw as d3_geoMercatorRaw } from 'd3-g
 import { json as d3_json } from 'd3-fetch';
 
 import { t, localizer } from '../core/localizer';
+import { prefs } from '../core/preferences';
 import { geoExtent, geoSphericalDistance } from '../geo';
 import { utilQsString, utilStringQs } from '../util';
 import { utilAesDecrypt } from '../util/aes';
@@ -32,6 +33,10 @@ function vintageRange(vintage) {
     }
     return s;
 }
+
+
+// the Strava heatmap sports offered beside a heatmap overlay: all sports, and foot sports
+export const HEATMAP_ACTIVITIES = ['all', 'run'];
 
 
 export function rendererBackgroundSource(data) {
@@ -103,10 +108,29 @@ export function rendererBackgroundSource(data) {
 
 
     source.template = function(val) {
-        if (!arguments.length) return _template;
+        if (!arguments.length) {
+            if (data.mapStyle !== 'heatmap') return _template;
+            const { activity, palette } = source.heatmapOptions();
+            return _template.replace(/\/heat\/\w+\//, `/heat/${activity}/`) + '#' + palette;
+        }
         if (source.id === 'custom' || source.id === 'Bing') {
             _template = val;
         }
+        return source;
+    };
+
+
+    // A Strava heatmap's sport and palette, picked in the overlay list and kept in preferences
+    source.heatmapOptions = function(val) {
+        const key = `background-heatmap.${source.id}`;
+        if (!arguments.length) {
+            const [activity, palette] = (prefs(key) || '').split(',');
+            return {
+                activity: HEATMAP_ACTIVITIES.includes(activity) ? activity : HEATMAP_ACTIVITIES[0],
+                palette: palette || 'orange'
+            };
+        }
+        prefs(key, `${val.activity},${val.palette}`);
         return source;
     };
 

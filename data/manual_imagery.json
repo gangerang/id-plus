@@ -274,7 +274,7 @@
         }
     },
     {
-        "id": "strava-heatmap-all",
+        "id": "strava-heatmap",
         "name": "Strava heatmap",
         "type": "tms",
         "category": "other",
@@ -287,47 +287,7 @@
         "tileSize": 512,
         "overlay": true,
         "mapStyle": "heatmap",
-        "description": "Where people go, from the activities of every sport on Strava",
-        "extent": {
-            "min_zoom": 2,
-            "max_zoom": 22
-        }
-    },
-    {
-        "id": "strava-heatmap-run",
-        "name": "Strava heatmap: foot sports",
-        "type": "tms",
-        "category": "other",
-        "url": "https://strava-heat.ajallchin.workers.dev/{strava_key}/heat/run/{zoom}/{x}/{y}.png",
-        "attribution": {
-            "required": true,
-            "text": "Heatmap © Strava",
-            "url": "https://www.strava.com/maps/global-heatmap"
-        },
-        "tileSize": 512,
-        "overlay": true,
-        "mapStyle": "heatmap",
-        "description": "Where people run, walk and hike, from Strava's foot sports",
-        "extent": {
-            "min_zoom": 2,
-            "max_zoom": 22
-        }
-    },
-    {
-        "id": "strava-heatmap-ride",
-        "name": "Strava heatmap: cycling",
-        "type": "tms",
-        "category": "other",
-        "url": "https://strava-heat.ajallchin.workers.dev/{strava_key}/heat/ride/{zoom}/{x}/{y}.png",
-        "attribution": {
-            "required": true,
-            "text": "Heatmap © Strava",
-            "url": "https://www.strava.com/maps/global-heatmap"
-        },
-        "tileSize": 512,
-        "overlay": true,
-        "mapStyle": "heatmap",
-        "description": "Where people ride, from Strava's cycle sports",
+        "description": "Where people go, from Strava's activities, for all sports or for running",
         "extent": {
             "min_zoom": 2,
             "max_zoom": 22
