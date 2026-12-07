@@ -2,6 +2,7 @@ import { t } from '../../core/localizer';
 import { uiPane } from '../pane';
 
 import { uiSectionDataLayers } from '../sections/data_layers';
+import { uiSectionDataZoom } from '../sections/data_zoom';
 import { uiSectionMapFeatures } from '../sections/map_features';
 import { uiSectionMapStyleOptions } from '../sections/map_style_options';
 import { uiSectionPhotoOverlays } from '../sections/photo_overlays';
@@ -15,6 +16,7 @@ export function uiPaneMapData(context) {
         .iconName('iD-icon-data')
         .sections([
             uiSectionDataLayers(context),
+            uiSectionDataZoom(context),
             uiSectionPhotoOverlays(context),
             uiSectionMapStyleOptions(context),
             uiSectionMapFeatures(context)

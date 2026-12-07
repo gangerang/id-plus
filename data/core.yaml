@@ -861,6 +861,10 @@ en:
     description: Map Data
     key: U
     data_layers: Data Layers
+    data_zoom:
+      title: OpenStreetMap Data Zoom
+      tooltip: The zoom level from which OpenStreetMap data loads and can be edited. Lower levels load larger areas at once, which can be slow where the map is busy.
+      zoom: "Zoom {zoom}"
     layers:
       osm:
         tooltip: Map data from OpenStreetMap

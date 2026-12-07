@@ -16,6 +16,8 @@ import { presetManager } from '../presets';
 import { rendererBackground, rendererFeatures, rendererMap, rendererPhotos } from '../renderer';
 import { services } from '../services';
 import { uiInit } from '../ui/init';
+import { DATA_ZOOMS } from '../ui/sections/data_zoom';
+import { prefs } from './preferences';
 import { utilKeybinding, utilRebind, utilStringQs, utilCleanOsmString } from '../util';
 import { ApiError } from '../util/error';
 import type { coreGraph } from '.';
@@ -750,6 +752,10 @@ export function coreContext(this: object): coreContext {
           if (promise) promises.push(promise);
         }
       });
+
+      // the zoom chosen in the map data pane, from which OSM data loads and can be edited
+      const dataZoom = Number(prefs('map-data.zoom'));
+      if (DATA_ZOOMS.includes(dataZoom)) context.minEditableZoom(dataZoom);
 
       _map.init();
       _validator.init();
