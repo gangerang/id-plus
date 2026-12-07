@@ -4,6 +4,10 @@ import { parseArgs } from 'node:util';
 import envs from './envs.js';
 import browserslistToEsbuild from 'browserslist-to-esbuild';
 
+// MapLibre's worker runs from its own file
+fs.mkdirSync('dist/maplibre-gl', { recursive: true });
+fs.copyFileSync('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs', 'dist/maplibre-gl/maplibre-gl-worker.mjs');
+
 let args = parseArgs({options: {
   watch: { type: 'boolean' },
   stats: { type: 'boolean' }

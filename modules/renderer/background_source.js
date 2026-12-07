@@ -7,8 +7,7 @@ import { utilQsString, utilStringQs } from '../util';
 import { utilAesDecrypt } from '../util/aes';
 import { IntervalTasksQueue } from '../util/IntervalTasksQueue';
 import { localeDateString } from '../util/date';
-import { utilIsPMTiles, utilIsVectorTileTemplate, utilPMTilesImageURL, utilVectorTileImageURL } from '../util/pmtiles';
-import { VECTOR_DEFAULT_COLOR } from '../util/vector_tile_image';
+import { utilIsPMTiles, utilIsVectorTileTemplate } from '../util/pmtiles';
 
 var isRetina = window.devicePixelRatio && window.devicePixelRatio >= 2;
 
@@ -122,43 +121,32 @@ export function rendererBackgroundSource(data) {
     };
 
 
-    // PMTiles and vector tile sources are read and drawn here, rather than loaded by URL
-    source.drawsTiles = function() {
-        return source.isPMTiles() || source.isVectorTiles();
+    // a named MapLibre style: 'shortbread', 'shortbread-features', 'hillshade', 'terrain' or 'contours'
+    source.mapStyle = function() {
+        if (data.mapStyle) return data.mapStyle;
+        if (/\/shortbread/.test(source.template())) return 'shortbread';
+        return null;
     };
 
 
-    source.vectorStyle = function() {
-        if (data.vectorStyle === 'shortbread-features') return { kind: 'shortbread-features' };
-        if (data.vectorStyle === 'shortbread' || /\/shortbread/.test(source.template())) {
-            return { kind: 'shortbread' };
-        }
-        return { kind: 'single', color: (source.color && source.color()) || VECTOR_DEFAULT_COLOR };
+    // PMTiles, vector tiles and elevation data are drawn by MapLibre rather than as <img> tiles
+    source.usesMapLibre = function() {
+        return source.isPMTiles() || source.isVectorTiles() || !!source.mapStyle();
     };
 
 
-    // Resolves to an object URL for the tile image, or null where there is no tile
-    source.drawTile = function(coord) {
-        var z = coord[2], x = coord[0], y = coord[1];
-        var style = source.vectorStyle();
-        if (source.isPMTiles()) {
-            return utilPMTilesImageURL(source.template(), z, x, y, style, source.tileSize);
-        }
-        return utilVectorTileImageURL(source.template(), z, x, y, {
-            style: style,
-            tileSize: source.tileSize,
-            minZoom: data.vectorMinZoom ?? 0,
-            maxZoom: data.vectorMaxZoom ?? 14,
-            detailZoom: style.kind !== 'single' ? (data.vectorMaxZoom ?? 14) : undefined
-        });
+    source.demEncoding = function() {
+        return data.demEncoding || 'mapbox';
+    };
+
+
+    source.dataZoomExtent = function() {
+        return [data.dataMinZoom ?? 0, data.dataMaxZoom ?? 14];
     };
 
 
     source.url = function(coord) {
-        // drawn tiles are not loaded by URL, this is only a cache key
-        if (source.drawsTiles()) {
-            return source.template() + '#' + source.vectorStyle().kind + '/' + coord[2] + '/' + coord[0] + '/' + coord[1];
-        }
+        if (source.usesMapLibre()) return source.template();
 
         var result = _template.replace(/#[\s\S]*/u, ''); // strip hash part of URL
         if (result === '') return result;   // source 'none'

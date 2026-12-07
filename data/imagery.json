@@ -27813,6 +27813,23 @@
     "description": "The most recent orthoimagery for Collier County in the State of Florida"
   },
   {
+    "id": "bushwalkingmaps-contours",
+    "name": "Contours",
+    "type": "tms",
+    "template": "https://tiles.bushwalkingmaps.com/elevation/v2/{zoom}/{x}/{y}.webp",
+    "category": "elevation",
+    "zoomExtent": [10, 22],
+    "terms_url": "https://bushwalkingmaps.com",
+    "terms_text": "Elevation: Bushwalking Maps",
+    "description": "Contour lines made from the Bushwalking Maps elevation tiles: 10 m apart from zoom 15, labelled every 50 m",
+    "overlay": true,
+    "tileSize": 512,
+    "mapStyle": "contours",
+    "demEncoding": "mapbox",
+    "dataMinZoom": 5,
+    "dataMaxZoom": 16
+  },
+  {
     "id": "Cook_IL_2020",
     "name": "Cook County Orthoimagery 2020",
     "type": "wms",
@@ -62351,6 +62368,23 @@
     "terms_text": "Hillsborough County Zoning Information & Counseling",
     "description": "The 2023 orthoimagery for Hillsborough County of the State of Florida",
     "icon": "https://www.hillsboroughcounty.org/library/hillsborough/system/logos/hc-logo-horizontal-rgb_drkbgrd.png"
+  },
+  {
+    "id": "bushwalkingmaps-hillshade",
+    "name": "Hillshade",
+    "type": "tms",
+    "template": "https://tiles.bushwalkingmaps.com/elevation/v2/{zoom}/{x}/{y}.webp",
+    "category": "elevation",
+    "zoomExtent": [6, 22],
+    "terms_url": "https://bushwalkingmaps.com",
+    "terms_text": "Elevation: Bushwalking Maps",
+    "description": "Shaded relief from the Bushwalking Maps elevation tiles, to lay over imagery or a map",
+    "overlay": true,
+    "tileSize": 512,
+    "mapStyle": "hillshade",
+    "demEncoding": "mapbox",
+    "dataMinZoom": 5,
+    "dataMaxZoom": 16
   },
   {
     "id": "hu-hillshade",
@@ -188671,8 +188705,8 @@
     "description": "Lookouts, information boards, toilets, shelters, campsites, drinking water, historic sites, towers, car parks and stations, with place and lake names, land cover outlines and dams, drawn from the OpenStreetMap vector tiles",
     "overlay": true,
     "tileSize": 512,
-    "vectorStyle": "shortbread-features",
-    "vectorMaxZoom": 14
+    "mapStyle": "shortbread-features",
+    "dataMaxZoom": 14
   },
   {
     "id": "osmf-shortbread-outdoors",
@@ -188686,8 +188720,8 @@
     "description": "Water, tracks (fire trails) and paths with their names, drawn from the OpenStreetMap vector tiles. Tracks closed to cars are orange; dashes get sparser for rougher track grades; bridges are cased",
     "overlay": true,
     "tileSize": 512,
-    "vectorStyle": "shortbread",
-    "vectorMaxZoom": 14
+    "mapStyle": "shortbread",
+    "dataMaxZoom": 14
   },
   {
     "id": "osm-hu-ortho",
@@ -251054,6 +251088,22 @@
     ],
     "icon": "https://osmlab.github.io/editor-layer-index/sources/europe/be/TEC.png",
     "overlay": true
+  },
+  {
+    "id": "bushwalkingmaps-terrain",
+    "name": "Terrain",
+    "type": "tms",
+    "template": "https://tiles.bushwalkingmaps.com/elevation/v2/{zoom}/{x}/{y}.webp",
+    "category": "elevation",
+    "zoomExtent": [6, 22],
+    "terms_url": "https://bushwalkingmaps.com",
+    "terms_text": "Elevation: Bushwalking Maps",
+    "description": "Shaded relief over elevation colours, from the Bushwalking Maps elevation tiles",
+    "tileSize": 512,
+    "mapStyle": "terrain",
+    "demEncoding": "mapbox",
+    "dataMinZoom": 5,
+    "dataMaxZoom": 16
   },
   {
     "id": "USGS-The-National-Map-Topo",

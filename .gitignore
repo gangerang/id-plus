@@ -15,6 +15,7 @@ transifex.auth
 /dist/img/*.svg
 /dist/locales/en.min.json
 /dist/mapillary-js/
+/dist/maplibre-gl/
 /dist/pannellum/
 
 /coverage/

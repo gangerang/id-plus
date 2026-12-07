@@ -4640,6 +4640,22 @@ img.tile-debug {
     bottom: 0;
 }
 
+/* backgrounds and overlays drawn by MapLibre */
+.layer-maplibre,
+.layer-maplibre.maplibregl-map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform-origin: 0 0;
+}
+.layer-maplibre .maplibregl-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
 .layer-background {
     z-index: 1;
 }

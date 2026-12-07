@@ -200,7 +200,7 @@ export function uiMapInMap(context) {
 
 
             var overlays = overlay
-                .selectAll('div')
+                .selectChildren('div')
                 .data(activeOverlayLayers, function(d) { return d.source().name(); });
 
             overlays.exit()

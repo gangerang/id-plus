@@ -4,7 +4,7 @@ import { t } from '../../core/localizer';
 import { uiConfirm } from '../confirm';
 import { utilNoAuto, utilRebind } from '../../util';
 import { utilIsPMTiles, utilIsVectorTileTemplate } from '../../util/pmtiles';
-import { VECTOR_DEFAULT_COLOR } from '../../util/vector_tile_image';
+import { VECTOR_DEFAULT_COLOR } from '../../renderer/maplibre_styles';
 
 
 // Modal for adding, editing or deleting a saved custom background or overlay

@@ -3,6 +3,7 @@ import { t } from '../core/localizer';
 
 import { geoScaleToZoom, geoVecLength } from '../geo';
 import { utilPrefixCSSProperty, utilTiler } from '../util';
+import { rendererMapLibreRemove, rendererMapLibreRender } from './maplibre_layer';
 
 
 export function rendererTileLayer(context) {
@@ -94,6 +95,15 @@ export function rendererTileLayer(context) {
 
     // Update tiles based on current state of `projection`.
     function background(selection) {
+        if (_source && _source.usesMapLibre && _source.usesMapLibre()) {
+            selection.selectAll('img, .tile-label-debug').remove();
+            var zoom = geoScaleToZoom(_projection.scale(), 256);
+            var visible = zoom >= _source.zoomExtent[0] - _underzoom && (_source.overzoom || zoom <= _source.zoomExtent[1]);
+            rendererMapLibreRender(context, selection, _source, _projection, tiler.size(), visible);
+            return;
+        }
+        rendererMapLibreRemove(selection);
+
         _zoom = geoScaleToZoom(_projection.scale(), _tileSize);
 
         var pixelOffset;
@@ -163,28 +173,7 @@ export function rendererTileLayer(context) {
             });
         }
 
-        function revokeObjectURL(node) {
-            if (node.__objectURL__) {
-                URL.revokeObjectURL(node.__objectURL__);
-                delete node.__objectURL__;
-            }
-        }
-
-        function drawTile(d) {
-            var node = this;
-            d.source.drawTile(d)
-                .then(function(url) {
-                    if (!url) return error.call(node, null, d);
-                    node.__objectURL__ = url;
-                    node.src = url;
-                })
-                .catch(function() {
-                    error.call(node, null, d);
-                });
-        }
-
         function load(d3_event, d) {
-            revokeObjectURL(this);
             _cache[d.url] = true;
             d3_select(this)
                 .classed('tile-loaded', true)
@@ -194,7 +183,6 @@ export function rendererTileLayer(context) {
         }
 
         function error(d3_event, d) {
-            revokeObjectURL(this);
             _cache[d.url] = false;
             d3_select(this)
                 .on('error', null)
@@ -269,13 +257,7 @@ export function rendererTileLayer(context) {
             .style('height', _tileSize + 'px')
             .on('error', error)
             .on('load', load)
-            .each(function(d) {
-                if (d.source.drawsTiles && d.source.drawsTiles()) {
-                    drawTile.call(this, d);
-                } else {
-                    this.src = d.url;
-                }
-            })
+            .attr('src', function(d) { return d.url; })
           .merge(image)
             .style(transformProp, imageTransform)
             .classed('tile-debug', showDebug)

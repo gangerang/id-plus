@@ -133,8 +133,8 @@
         },
         "description": "Water, tracks (fire trails) and paths with their names, drawn from the OpenStreetMap vector tiles. Tracks closed to cars are orange; dashes get sparser for rougher track grades; bridges are cased",
         "tileSize": 512,
-        "vectorStyle": "shortbread",
-        "vectorMaxZoom": 14,
+        "mapStyle": "shortbread",
+        "dataMaxZoom": 14,
         "extent": {
             "min_zoom": 12,
             "max_zoom": 22
@@ -154,10 +154,78 @@
         },
         "description": "Lookouts, information boards, toilets, shelters, campsites, drinking water, historic sites, towers, car parks and stations, with place and lake names, land cover outlines and dams, drawn from the OpenStreetMap vector tiles",
         "tileSize": 512,
-        "vectorStyle": "shortbread-features",
-        "vectorMaxZoom": 14,
+        "mapStyle": "shortbread-features",
+        "dataMaxZoom": 14,
         "extent": {
             "min_zoom": 12,
+            "max_zoom": 22
+        }
+    },
+    {
+        "id": "bushwalkingmaps-hillshade",
+        "name": "Hillshade",
+        "type": "tms",
+        "category": "elevation",
+        "url": "https://tiles.bushwalkingmaps.com/elevation/v2/{zoom}/{x}/{y}.webp",
+        "attribution": {
+            "required": true,
+            "text": "Elevation: Bushwalking Maps",
+            "url": "https://bushwalkingmaps.com"
+        },
+        "tileSize": 512,
+        "demEncoding": "mapbox",
+        "dataMinZoom": 5,
+        "dataMaxZoom": 16,
+        "overlay": true,
+        "mapStyle": "hillshade",
+        "description": "Shaded relief from the Bushwalking Maps elevation tiles, to lay over imagery or a map",
+        "extent": {
+            "min_zoom": 6,
+            "max_zoom": 22
+        }
+    },
+    {
+        "id": "bushwalkingmaps-contours",
+        "name": "Contours",
+        "type": "tms",
+        "category": "elevation",
+        "url": "https://tiles.bushwalkingmaps.com/elevation/v2/{zoom}/{x}/{y}.webp",
+        "attribution": {
+            "required": true,
+            "text": "Elevation: Bushwalking Maps",
+            "url": "https://bushwalkingmaps.com"
+        },
+        "tileSize": 512,
+        "demEncoding": "mapbox",
+        "dataMinZoom": 5,
+        "dataMaxZoom": 16,
+        "overlay": true,
+        "mapStyle": "contours",
+        "description": "Contour lines made from the Bushwalking Maps elevation tiles: 10 m apart from zoom 15, labelled every 50 m",
+        "extent": {
+            "min_zoom": 10,
+            "max_zoom": 22
+        }
+    },
+    {
+        "id": "bushwalkingmaps-terrain",
+        "name": "Terrain",
+        "type": "tms",
+        "category": "elevation",
+        "url": "https://tiles.bushwalkingmaps.com/elevation/v2/{zoom}/{x}/{y}.webp",
+        "attribution": {
+            "required": true,
+            "text": "Elevation: Bushwalking Maps",
+            "url": "https://bushwalkingmaps.com"
+        },
+        "tileSize": 512,
+        "demEncoding": "mapbox",
+        "dataMinZoom": 5,
+        "dataMaxZoom": 16,
+        "mapStyle": "terrain",
+        "description": "Shaded relief over elevation colours, from the Bushwalking Maps elevation tiles",
+        "extent": {
+            "min_zoom": 6,
             "max_zoom": 22
         }
     }
