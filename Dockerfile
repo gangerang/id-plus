@@ -3,10 +3,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# an OSM OAuth2 app whose redirect URI is https://<this site>/land.html, for signing in from this domain
-ARG ID_API_CONNECTION_URL
-ARG ID_API_CONNECTION_API_URL
-ARG ID_API_CONNECTION_CLIENT_ID
+# the OSM OAuth2 app for id-plus.al3x.au, whose redirect URI is https://id-plus.al3x.au/land.html
+ARG ID_API_CONNECTION_URL=https://www.openstreetmap.org
+ARG ID_API_CONNECTION_API_URL=https://api.openstreetmap.org
+ARG ID_API_CONNECTION_CLIENT_ID=uzCUURBssknnZoIqVxD0Ciez-NSA51-uspS3pWxhW9E
 # the build fetches from servers far from Sydney, slower than Node's 250 ms IPv4/IPv6 race allows
 ENV NODE_OPTIONS=--no-network-family-autoselection
 RUN npm run all
