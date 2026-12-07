@@ -11,7 +11,7 @@ import { traceElevationSource, traceRunsUphill } from '../renderer/trace_elevati
 import { traceStreamTags, traceTopoSource } from '../renderer/trace_topo';
 import { utilKeybinding } from '../util/keybinding';
 import {
-    utilLineLength, utilMeasureOnLine, utilNearestOnLine, utilSimplifyLine, utilSliceLine, utilTidyLine
+    utilDensifyLine, utilLineLength, utilMeasureOnLine, utilNearestOnLine, utilSimplifyLine, utilSliceLine, utilTidyLine
 } from '../util/trace_lines';
 import { modeBrowse } from './browse';
 
@@ -27,7 +27,11 @@ const END_RADIUS_M = 12;
 // a stretch of terrain this long is kept as it is, so the line behind the cursor stops shifting
 const FREEZE_M = 60;
 const SNAP_NODE_M = 3;
+// topo streams whose ends are this close meet
+const TOUCH_M = 2;
 const MIN_LENGTH_M = 10;
+// a line started on a waterway that keeps this close to it realigns it
+const BESIDE_M = 40;
 
 function screenDistance(p, a, b) {
     const dx = b[0] - a[0];
@@ -301,24 +305,49 @@ export function modeFollow(context) {
     }
 
 
+    // the stretch of a topo stream between the points on it nearest `from` and `to`, starting exactly at `from`
+    function along(line, from, to) {
+        const a = utilMeasureOnLine(line.coords, from).measure;
+        const b = utilMeasureOnLine(line.coords, to).measure;
+        const coords = a <= b ? utilSliceLine(line.coords, a, b) : utilSliceLine(line.coords, b, a).reverse();
+        if (coords.length) coords[0] = from;
+        return coords;
+    }
+
+
+    // where two topo streams meet, an end of one on the other, nearest `loc`; null if they don't
+    function meeting(a, b, loc) {
+        const ends = [];
+        for (const [line, other] of [[a, b], [b, a]]) {
+            for (const end of [line.coords[0], line.coords[line.coords.length - 1]]) {
+                if (utilNearestOnLine(other.coords, end).distance < TOUCH_M) ends.push(end);
+            }
+        }
+        ends.sort((p, q) => geoSphericalDistance(p, loc) - geoSphericalDistance(q, loc));
+        return ends[0] || null;
+    }
+
+
     function follow() {
         if (!_anchor || !_cursor || _boarding) return;
         const { px, loc } = _cursor;
         if (geoSphericalDistance(_trail[_trail.length - 1], loc) >= TRAIL_STEP_M) _trail.push(loc);
 
         const line = nearestLine(px, _anchor.line);
-        _hover = line;
-        if (line && line === _anchor.line) {
-            const from = utilMeasureOnLine(line.coords, _anchor.loc).measure;
-            const to = utilMeasureOnLine(line.coords, loc).measure;
-            const coords = from <= to ? utilSliceLine(line.coords, from, to) : utilSliceLine(line.coords, to, from).reverse();
-            if (coords.length) coords[0] = _anchor.loc;
-            _preview = { coords: coords, source: 'topo', line: line };
+        _hover = _anchor.line || line;
+        // once on a topo stream the line stays on it, carrying on into the streams that join it; to leave it,
+        // finish and start again
+        if (_anchor.line) {
+            const next = line && line !== _anchor.line ? meeting(_anchor.line, line, loc) : null;
+            if (next) {
+                keep({ coords: along(_anchor.line, _anchor.loc, next), source: 'topo', line: _anchor.line });
+                _anchor.line = line;
+                _hover = line;
+            }
+            _preview = { coords: along(_anchor.line, _anchor.loc, loc), source: 'topo', line: _anchor.line };
             draw();
             return;
         }
-        // off the topo stream it was following: keep what was followed
-        if (_preview?.source === 'topo') keep(_preview);
 
         const request = ++_route;
         if (line) {
@@ -404,6 +433,18 @@ export function modeFollow(context) {
     }
 
 
+    // whether a line runs along a waterway: mostly within BESIDE_M of it, and covering most of its own length along it
+    // rather than heading away like a tributary
+    function beside(way, coords) {
+        const wayCoords = context.graph().childNodes(way).map(n => n.loc);
+        const points = utilDensifyLine(coords, 5);
+        const near = points.filter(p => utilNearestOnLine(wayCoords, p).distance < BESIDE_M);
+        const span = Math.abs(utilMeasureOnLine(wayCoords, coords[coords.length - 1]).measure -
+            utilMeasureOnLine(wayCoords, coords[0]).measure);
+        return near.length >= points.length * 0.8 && span >= utilLineLength(coords) * 0.6;
+    }
+
+
     // `point` is where the click finished it, which decides what the line ends on
     function finish(point) {
         const pieces = _kept.concat(_preview ? [_preview] : []).filter(p => p.coords.length > 1);
@@ -425,7 +466,11 @@ export function modeFollow(context) {
             geoSphericalDistance(coords[coords.length - 1], end.loc) > 1) {
             coords.push(end.loc);
         }
-        if (start.way && end.way && start.way.id === end.way.id && (!_target || _target === start.way.id)) {
+        const realigns = way => way && (!_target || _target === way.id);
+        if (start.way && end.way && start.way.id === end.way.id && realigns(start.way)) {
+            align(start.way, coords, pieces);
+        } else if (start.way && realigns(start.way) && beside(start.way, coords)) {
+            // started on a waterway and followed it, so it's that waterway being realigned wherever it finished
             align(start.way, coords, pieces);
         } else if (start.kind === 'end') {
             extend(start, coords, end, pieces);
