@@ -228,5 +228,49 @@
             "min_zoom": 6,
             "max_zoom": 22
         }
+    },
+    {
+        "id": "bushwalkingmaps-topo",
+        "name": "Bushwalkers Topo",
+        "type": "tms",
+        "category": "map",
+        "url": "https://tiles.bushwalkingmaps.com/styles/topo/nsw-2026-12-06/style.json",
+        "attribution": {
+            "required": true,
+            "text": "© OpenStreetMap contributors, © OpenMapTiles, © State of New South Wales (Spatial Services)",
+            "url": "https://bushwalkingmaps.com"
+        },
+        "description": "The Bushwalking Maps topographic map of NSW, drawn from vector tiles",
+        "extent": {
+            "min_zoom": 6,
+            "max_zoom": 22
+        },
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[140.9, -37.6], [153.7, -37.6], [153.7, -28.1], [140.9, -28.1], [140.9, -37.6]]]
+        }
+    },
+    {
+        "id": "bushwalkingmaps-topo-overlay",
+        "name": "Bushwalkers Topo lines and labels",
+        "type": "tms",
+        "category": "other",
+        "url": "https://tiles.bushwalkingmaps.com/styles/topo/nsw-2026-12-06/style.json",
+        "attribution": {
+            "required": true,
+            "text": "© OpenStreetMap contributors, © OpenMapTiles, © State of New South Wales (Spatial Services)",
+            "url": "https://bushwalkingmaps.com"
+        },
+        "overlay": true,
+        "mapStyle": "overlay",
+        "description": "The tracks, streams, contours, cliffs, boundaries and labels of the Bushwalkers Topo map, to lay over imagery",
+        "extent": {
+            "min_zoom": 6,
+            "max_zoom": 22
+        },
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[140.9, -37.6], [153.7, -37.6], [153.7, -28.1], [140.9, -28.1], [140.9, -37.6]]]
+        }
     }
 ]

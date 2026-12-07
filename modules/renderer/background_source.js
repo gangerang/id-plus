@@ -7,7 +7,7 @@ import { utilQsString, utilStringQs } from '../util';
 import { utilAesDecrypt } from '../util/aes';
 import { IntervalTasksQueue } from '../util/IntervalTasksQueue';
 import { localeDateString } from '../util/date';
-import { utilIsPMTiles, utilIsVectorTileTemplate } from '../util/pmtiles';
+import { utilIsMapStyleURL, utilIsPMTiles, utilIsVectorTileTemplate } from '../util/pmtiles';
 
 var isRetina = window.devicePixelRatio && window.devicePixelRatio >= 2;
 
@@ -116,12 +116,18 @@ export function rendererBackgroundSource(data) {
     };
 
 
+    source.isMapStyleURL = function() {
+        return utilIsMapStyleURL(source.template());
+    };
+
+
     source.isVectorTiles = function() {
         return utilIsVectorTileTemplate(source.template());
     };
 
 
-    // a named MapLibre style: 'shortbread', 'shortbread-features', 'hillshade', 'terrain' or 'contours'
+    // a named MapLibre style: 'shortbread', 'shortbread-features', 'hillshade', 'terrain' or 'contours',
+    // or 'overlay' to draw only the lines and labels of a style.json source
     source.mapStyle = function() {
         if (data.mapStyle) return data.mapStyle;
         if (/\/shortbread/.test(source.template())) return 'shortbread';
@@ -147,7 +153,7 @@ export function rendererBackgroundSource(data) {
 
     source.url = function(coord) {
         // PMTiles and vector tiles are not loaded by URL
-        if (source.isPMTiles() || source.isVectorTiles() || source.mapStyle()) return source.template();
+        if (source.isPMTiles() || source.isVectorTiles() || source.isMapStyleURL() || source.mapStyle()) return source.template();
 
         var result = _template.replace(/#[\s\S]*/u, ''); // strip hash part of URL
         if (result === '') return result;   // source 'none'

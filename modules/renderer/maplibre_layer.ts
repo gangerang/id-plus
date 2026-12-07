@@ -1,4 +1,4 @@
-import type { Map as MapLibreMap, StyleSpecification, SourceSpecification } from 'maplibre-gl';
+import type { Map as MapLibreMap, StyleSpecification, SourceSpecification, RasterDEMSourceSpecification } from 'maplibre-gl';
 import { geoRawMercator, geoScaleToZoom } from '../geo';
 import { utilPMTilesArchive, utilPMTilesHeader, utilPMTilesIsVector, utilPMTilesVectorLayers } from '../util/pmtiles';
 import { utilDecodeVectorTile, utilMergeVectorTiles } from '../util/vector_tile_merge';
@@ -27,6 +27,7 @@ interface Source {
     offset(): [number, number];
     isPMTiles(): boolean;
     isVectorTiles(): boolean;
+    isMapStyleURL(): boolean;
     mapStyle(): string | null;
     demEncoding(): 'mapbox' | 'terrarium';
     dataZoomExtent(): [number, number];
@@ -56,6 +57,7 @@ let _icons: Promise<Map<string, ImageData>> | null = null;
 const _rasterSources = new Map<string, Source>();
 const _rasterKeys = new WeakMap<Source, string>();
 const _refused = new Set<string>();   // templates of servers that don't allow cross-origin use
+const _styles = new Map<string, Promise<StyleSpecification>>();
 
 
 function loadMapLibre(): Promise<MapLibreModule> {
@@ -245,14 +247,14 @@ async function sampleVectorLayers(template: string, center: [number, number], zo
 }
 
 
-async function demContourSource(lib: MapLibreModule, source: Source, tiles: string[], minzoom: number, maxzoom: number) {
+async function demContourSource(lib: MapLibreModule, encoding: 'mapbox' | 'terrarium', tiles: string[], minzoom: number, maxzoom: number) {
     let dem = _demSources.get(tiles[0]);
     if (!dem) {
         const { default: mlcontour } = await import('maplibre-contour');
         const demSource = new mlcontour.DemSource({
             url: tiles[0],
             id: 'dem' + _demSources.size,
-            encoding: source.demEncoding(),
+            encoding: encoding,
             minzoom: minzoom,
             maxzoom: maxzoom,
             sparse: true,
@@ -263,6 +265,63 @@ async function demContourSource(lib: MapLibreModule, source: Source, tiles: stri
         _demSources.set(tiles[0], dem);
     }
     return dem;
+}
+
+
+async function contourTilesURL(lib: MapLibreModule, encoding: 'mapbox' | 'terrarium', tiles: string[], minzoom: number, maxzoom: number) {
+    const dem = await demContourSource(lib, encoding, tiles, minzoom, maxzoom);
+    return dem.contourProtocolUrl({
+        thresholds: CONTOUR_THRESHOLDS,
+        contourLayer: 'contours',
+        elevationKey: 'ele',
+        levelKey: 'level',
+        extent: 4096,
+        buffer: 1
+    });
+}
+
+
+function fetchStyle(url: string): Promise<StyleSpecification> {
+    let style = _styles.get(url);
+    if (!style) {
+        style = fetch(url).then(response => {
+            if (!response.ok) throw new Error(`${url}: ${response.status}`);
+            return response.json();
+        });
+        style.catch(() => _styles.delete(url));
+        _styles.set(url, style);
+    }
+    return style;
+}
+
+
+// A style.json, with its URLs made absolute. A source on a protocol this page doesn't have, such as a site's own
+// contour protocol, becomes contours from the style's elevation source, or is dropped with its layers if there is none.
+async function remoteStyle(lib: MapLibreModule, url: string, overlay: boolean): Promise<StyleSpecification> {
+    const style: StyleSpecification = structuredClone(await fetchStyle(url));
+    const absolute = (u: string) => /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : new URL(u, url).href;
+    if (typeof style.sprite === 'string') style.sprite = absolute(style.sprite);
+    if (style.glyphs) style.glyphs = absolute(style.glyphs);
+
+    const sources = style.sources as Record<string, SourceSpecification & { url?: string, tiles?: string[] }>;
+    const dem = Object.values(sources).find(s => s.type === 'raster-dem' && s.tiles) as RasterDEMSourceSpecification | undefined;
+    for (const [id, source] of Object.entries(sources)) {
+        if (source.url) source.url = absolute(source.url);
+        if (source.tiles) source.tiles = source.tiles.map(absolute);
+        const urls = source.tiles || (source.url ? [source.url] : []);
+        if (urls.every(u => /^(https?|pmtiles):/i.test(u))) continue;
+        if (source.type === 'vector' && dem?.tiles) {
+            const minzoom = dem.minzoom ?? 0;
+            const maxzoom = dem.maxzoom ?? 14;
+            const tiles = await contourTilesURL(lib, dem.encoding === 'terrarium' ? 'terrarium' : 'mapbox', dem.tiles, minzoom, maxzoom);
+            sources[id] = { type: 'vector', tiles: [tiles], maxzoom: source.maxzoom ?? maxzoom };
+        } else {
+            delete sources[id];
+            style.layers = style.layers.filter(layer => !('source' in layer) || layer.source !== id);
+        }
+    }
+    if (overlay) style.layers = style.layers.filter(layer => layer.type === 'line' || layer.type === 'symbol');
+    return style;
 }
 
 
@@ -287,6 +346,7 @@ export async function rendererMapLibreStyle(source: Source, center: [number, num
     }
 
     const mapStyle = source.mapStyle();
+    if (source.isMapStyleURL()) return remoteStyle(lib, template, mapStyle === 'overlay');
     if (!mapStyle && !source.isVectorTiles()) {
         return rasterStyle({
             type: 'raster',
@@ -303,16 +363,7 @@ export async function rendererMapLibreStyle(source: Source, center: [number, num
         const minzoom = Math.max(0, dataMin);
         const maxzoom = dataMax;
         if (mapStyle === 'contours') {
-            const dem = await demContourSource(lib, source, tiles, minzoom, maxzoom);
-            const url = dem.contourProtocolUrl({
-                thresholds: CONTOUR_THRESHOLDS,
-                contourLayer: 'contours',
-                elevationKey: 'ele',
-                levelKey: 'level',
-                extent: 4096,
-                buffer: 1
-            });
-            return contourStyle(url, maxzoom);
+            return contourStyle(await contourTilesURL(lib, source.demEncoding(), tiles, minzoom, maxzoom), maxzoom);
         }
         const dem = demSource(tiles, source.demEncoding(), source.tileSize, minzoom, maxzoom);
         return mapStyle === 'terrain' ? terrainStyle(dem) : hillshadeStyle(dem);

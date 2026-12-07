@@ -11,6 +11,13 @@ export function utilIsPMTiles(template: string | null | undefined): boolean {
 
 
 // a Z/X/Y vector tile URL template, e.g. ending in `.mvt` or `.pbf`
+// the URL of a whole MapLibre style, such as https://example.com/styles/topo/style.json
+export function utilIsMapStyleURL(template: string | null | undefined): boolean {
+    if (!template) return false;
+    return /^https?:\/\//i.test(template) && !/\{/.test(template) && /\.json([?#]|$)/i.test(template);
+}
+
+
 export function utilIsVectorTileTemplate(template: string | null | undefined): boolean {
     if (!template) return false;
     return /\{z(oom)?\}/.test(template) && /\.(mvt|pbf)([?#]|$)/i.test(template);

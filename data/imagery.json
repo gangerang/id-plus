@@ -13556,6 +13556,48 @@
     "description": "Latest orthorectified aerial imagery provided by the Ministry of Agriculture and Food of Bulgaria."
   },
   {
+    "id": "bushwalkingmaps-topo",
+    "name": "Bushwalkers Topo",
+    "type": "tms",
+    "template": "https://tiles.bushwalkingmaps.com/styles/topo/nsw-2026-12-06/style.json",
+    "category": "map",
+    "zoomExtent": [6, 22],
+    "polygon": [
+      [
+        [140.9, -37.6],
+        [153.7, -37.6],
+        [153.7, -28.1],
+        [140.9, -28.1],
+        [140.9, -37.6]
+      ]
+    ],
+    "terms_url": "https://bushwalkingmaps.com",
+    "terms_text": "© OpenStreetMap contributors, © OpenMapTiles, © State of New South Wales (Spatial Services)",
+    "description": "The Bushwalking Maps topographic map of NSW, drawn from vector tiles"
+  },
+  {
+    "id": "bushwalkingmaps-topo-overlay",
+    "name": "Bushwalkers Topo lines and labels",
+    "type": "tms",
+    "template": "https://tiles.bushwalkingmaps.com/styles/topo/nsw-2026-12-06/style.json",
+    "category": "other",
+    "zoomExtent": [6, 22],
+    "polygon": [
+      [
+        [140.9, -37.6],
+        [153.7, -37.6],
+        [153.7, -28.1],
+        [140.9, -28.1],
+        [140.9, -37.6]
+      ]
+    ],
+    "terms_url": "https://bushwalkingmaps.com",
+    "terms_text": "© OpenStreetMap contributors, © OpenMapTiles, © State of New South Wales (Spatial Services)",
+    "description": "The tracks, streams, contours, cliffs, boundaries and labels of the Bushwalkers Topo map, to lay over imagery",
+    "overlay": true,
+    "mapStyle": "overlay"
+  },
+  {
     "id": "Butler_OH_2023",
     "name": "Butler County Orthoimagery (2023)",
     "type": "wms",
