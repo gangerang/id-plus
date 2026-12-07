@@ -43,6 +43,35 @@ export function rendererTileLayer(context) {
     }
 
 
+    // all tiles `distance` zoom levels below `t`
+    function childrenAt(t, distance) {
+        var power = Math.pow(2, distance);
+        var children = [];
+        for (var x = 0; x < power; x++) {
+            for (var y = 0; y < power; y++) {
+                children.push([t[0] * power + x, t[1] * power + y, t[2] + distance]);
+            }
+        }
+        return children;
+    }
+
+
+    // Already displayed tiles that can stand in for `d` until it loads:
+    // its nearest loaded ancestor, or else its loaded descendants
+    function placeholdersFor(d, loaded) {
+        var isLoaded = function(t) { return loaded.has(_source.url(t)); };
+        for (var up = -1; up >= -d[2]; up--) {
+            var ancestor = atZoom(d, up);
+            if (isLoaded(ancestor)) return [ancestor];
+        }
+        for (var down = 1; down <= 2; down++) {
+            var children = childrenAt(d, down).filter(isLoaded);
+            if (children.length) return children;
+        }
+        return [];
+    }
+
+
     function uniqueBy(a, n) {
         var o = [];
         var seen = {};
@@ -110,6 +139,10 @@ export function rendererTileLayer(context) {
         if (_source.validZoom(_zoom, _underzoom)) {
             tiler.skipNullIsland(!!_source.overlay);
 
+            var loaded = new Set();
+            selection.selectAll('img.tile-loaded')
+                .each(function(d) { loaded.add(d.url); });
+
             tiler().forEach(function(d) {
                 addSource(d);
                 if (d.url === '') return;
@@ -117,6 +150,11 @@ export function rendererTileLayer(context) {
                 requests.push(d);
                 if (_cache[d.url] === false && lookUp(d)) {
                     requests.push(addSource(lookUp(d)));
+                } else if (_cache[d.url] !== true) {
+                    placeholdersFor(d, loaded).forEach(function(p) {
+                        p.placeholder = true;
+                        requests.push(addSource(p));
+                    });
                 }
             });
 
@@ -150,6 +188,7 @@ export function rendererTileLayer(context) {
             revokeObjectURL(this);
             _cache[d.url] = true;
             d3_select(this)
+                .classed('tile-loaded', true)
                 .on('error', null)
                 .on('load', null);
             render(selection);
@@ -198,6 +237,7 @@ export function rendererTileLayer(context) {
         var nearCenter;
 
         requests.forEach(function(d) {
+            if (d.placeholder) return;
             var c = tileCenter(d);
             var dist = geoVecLength(c, mapCenter);
             if (dist < minDist) {
