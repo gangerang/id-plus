@@ -35,9 +35,9 @@ export function mapLibreTiles(template: string): { tiles: string[], scheme: 'xyz
 }
 
 
-export function rasterStyle(url: string, tileSize: number): StyleSpecification {
+export function rasterStyle(source: SourceSpecification): StyleSpecification {
     return style(
-        { raster: { type: 'raster', url: url, tileSize: tileSize } },
+        { raster: source },
         [{ id: 'raster', type: 'raster', source: 'raster', paint: { 'raster-fade-duration': 0 } }]
     );
 }
@@ -342,18 +342,22 @@ function hillshadeLayer(overlay: boolean): LayerSpecification {
         id: 'hillshade', type: 'hillshade', source: 'dem',
         paint: {
             'hillshade-method': 'combined',
-            'hillshade-exaggeration': 0.6,
-            // translucent over imagery, so it reads as shading rather than a grey wash
-            'hillshade-shadow-color': overlay ? 'rgba(40, 30, 10, 0.6)' : '#473b24',
-            'hillshade-highlight-color': overlay ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.6)',
-            'hillshade-accent-color': overlay ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.3)'
+            'hillshade-exaggeration': overlay ? 0.5 : 0.6,
+            'hillshade-shadow-color': overlay ? '#6e6658' : '#473b24',
+            'hillshade-highlight-color': overlay ? '#ffffff' : 'rgba(255, 255, 255, 0.6)',
+            'hillshade-accent-color': overlay ? '#b4ac9c' : 'rgba(0, 0, 0, 0.3)'
         }
     };
 }
 
 
+// Opaque shading on white. Over a background it is multiplied with it (see `rendererMapLibreRender`),
+// so white leaves the background as it is and the shading darkens it; with no background it is a light relief map.
 export function hillshadeStyle(dem: SourceSpecification): StyleSpecification {
-    return style({ dem: dem }, [hillshadeLayer(true)]);
+    return style({ dem: dem }, [
+        { id: 'background', type: 'background', paint: { 'background-color': '#ffffff' } },
+        hillshadeLayer(true)
+    ]);
 }
 
 

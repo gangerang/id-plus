@@ -23,6 +23,7 @@ interface Source {
     tileSize: number;
     zoomExtent: [number, number];
     template(): string;
+    url(coord: [number, number, number]): string;
     offset(): [number, number];
     isPMTiles(): boolean;
     isVectorTiles(): boolean;
@@ -42,6 +43,7 @@ interface Entry {
     following: boolean;   // follows the main map's gestures, see `syncToGesture`
     styleKey: string | null;
     rendered: { k: number, x: number, y: number };   // projection when last drawn by iD, see `syncToGesture`
+    onRefused: () => void;   // called when the source's server doesn't let MapLibre use its tiles
 }
 
 let _lib: Promise<MapLibreModule> | null = null;
@@ -51,6 +53,9 @@ let _pmtilesProtocol: { add(p: unknown): void } | null = null;
 const _entries = new Set<Entry>();
 const _demSources = new Map<string, { contourProtocolUrl(options: object): string }>();
 let _icons: Promise<Map<string, ImageData>> | null = null;
+const _rasterSources = new Map<string, Source>();
+const _rasterKeys = new WeakMap<Source, string>();
+const _refused = new Set<string>();   // templates of servers that don't allow cross-origin use
 
 
 function loadMapLibre(): Promise<MapLibreModule> {
@@ -59,6 +64,7 @@ function loadMapLibre(): Promise<MapLibreModule> {
         const protocol = new pmtiles.Protocol();
         lib.addProtocol('pmtiles', protocol.tile);
         lib.addProtocol('detail', loadDetailTile);
+        lib.addProtocol('idtile', loadRasterTile);
         _pmtilesProtocol = protocol;
         _libLoaded = lib;
         return lib;
@@ -166,6 +172,60 @@ async function loadDetailTile(params: { url: string }, abortController: AbortCon
 }
 
 
+// Raster tiles for any source iD can show, fetched from the URL iD builds for them, so every kind of template
+// works: WMS, Bing quadkeys, TMS, subdomains, retina tiles.
+// WebGL can only draw images from servers that allow cross-origin use. Where a server doesn't, the source is
+// marked as refused and drawn with iD's <img> tiles instead.
+function rasterKey(source: Source) {
+    let key = _rasterKeys.get(source);
+    if (!key) {
+        key = 'r' + _rasterSources.size;
+        _rasterKeys.set(source, key);
+        _rasterSources.set(key, source);
+    }
+    return key;
+}
+
+
+export function rendererMapLibreRefused(source: Source) {
+    return _refused.has(source.template());
+}
+
+
+function refuse(source: Source) {
+    if (_refused.has(source.template())) return;
+    _refused.add(source.template());
+    for (const entry of _entries) {
+        if (entry.source === source) entry.onRefused();
+    }
+}
+
+
+// `idtile://<source key>/{z}/{x}/{y}`
+async function loadRasterTile(params: { url: string }, abortController: AbortController) {
+    const match = params.url.match(/^idtile:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)$/);
+    const source = match && _rasterSources.get(match[1]);
+    if (!match || !source) throw new Error('Bad tile URL ' + params.url);
+    const [z, x, y] = match.slice(2, 5).map(Number);
+    const url = source.url([x, y, z]);
+    if (!url) throw new Error('No tile');
+    const signal = abortController.signal;
+
+    let response: Response;
+    try {
+        response = await fetch(url, { signal: signal, credentials: 'omit' });
+    } catch (err) {
+        // a network error, or a server that doesn't allow cross-origin use: an opaque request tells them apart
+        if (!signal.aborted && await fetch(url, { mode: 'no-cors', signal: signal }).then(() => true, () => false)) {
+            refuse(source);
+        }
+        throw err;
+    }
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    return { data: await response.arrayBuffer() };
+}
+
+
 // layer names of a Z/X/Y vector tile source, from one of its tiles near `center`
 async function sampleVectorLayers(template: string, center: [number, number], zoom: number): Promise<string[]> {
     const z = Math.max(0, Math.round(zoom));
@@ -217,7 +277,7 @@ export async function rendererMapLibreStyle(source: Source, center: [number, num
         _pmtilesProtocol?.add(archive);
         const url = 'pmtiles://' + template.replace(/^pmtiles:\/\//i, '');
         const header = await utilPMTilesHeader(template);
-        if (!utilPMTilesIsVector(header)) return rasterStyle(url, source.tileSize);
+        if (!utilPMTilesIsVector(header)) return rasterStyle({ type: 'raster', url: url, tileSize: source.tileSize });
 
         const layers = await utilPMTilesVectorLayers(template);
         const vector: SourceSpecification = { type: 'vector', url: url };
@@ -226,8 +286,18 @@ export async function rendererMapLibreStyle(source: Source, center: [number, num
         return singleColorStyle(vector, layers, color);
     }
 
-    const { tiles, scheme } = mapLibreTiles(template);
     const mapStyle = source.mapStyle();
+    if (!mapStyle && !source.isVectorTiles()) {
+        return rasterStyle({
+            type: 'raster',
+            tiles: [`idtile://${rasterKey(source)}/{z}/{x}/{y}`],
+            tileSize: source.tileSize,
+            minzoom: source.zoomExtent[0],
+            maxzoom: source.zoomExtent[1]
+        });
+    }
+
+    const { tiles, scheme } = mapLibreTiles(template);
 
     if (mapStyle === 'hillshade' || mapStyle === 'terrain' || mapStyle === 'contours') {
         const minzoom = Math.max(0, dataMin);
@@ -261,7 +331,7 @@ export async function rendererMapLibreStyle(source: Source, center: [number, num
 
 
 function styleKey(source: Source) {
-    return [source.id, source.template(), source.color ? source.color() : ''].join('|');
+    return [source.id, source.template(), source.color ? source.color() : '', source.zoomExtent.join('-')].join('|');
 }
 
 
@@ -320,8 +390,9 @@ function updateMap(entry: Entry, transform: { k: number, x: number, y: number })
             if (data && !map.hasImage(id)) map.addImage(id, data, { pixelRatio: 2 });
         });
         map.on('error', event => {
-            // missing tiles at the edges of a source's coverage are expected
-            if (!/\b(404|204)\b/.test(String(event.error?.message))) console.warn(event.error);
+            // tiles missing at the edges of a source's coverage or zoom range are expected
+            if ((event as { tile?: unknown }).tile || (event as { sourceId?: string }).sourceId) return;
+            console.warn(event.error);
         });
     }
 
@@ -373,10 +444,11 @@ export function rendererMapLibreRender(
     context: {
         map(): { on(type: string, fn: (() => void) | null): unknown, supersurface: { node(): HTMLElement | null } },
         projection: unknown,
-        asset(path: string): string
+        asset(path: string): string,
+        background(): { baseLayerSource(): { id: string } | null | undefined }
     },
     selection: { each(fn: (this: HTMLElement) => void): unknown },
-    source: Source, projection: Projection, size: [number, number], visible: boolean
+    source: Source, projection: Projection, size: [number, number], visible: boolean, onRefused: () => void
 ) {
     _assetURL = path => context.asset(path);
     if (!_syncInstalled) {
@@ -385,6 +457,8 @@ export function rendererMapLibreRender(
     }
     cleanUp();
     const following = projection === context.projection;
+    const baseID = context.background().baseLayerSource()?.id;
+    const multiply = source.mapStyle() === 'hillshade' && !!baseID && baseID !== 'none' && baseID !== source.id;
 
     selection.each(function() {
         const parent = this as HTMLElement & { __maplibre__?: Entry };
@@ -395,7 +469,8 @@ export function rendererMapLibreRender(
             parent.appendChild(container);
             entry = {
                 container: container, map: null, source: source, projection: projection, size: size,
-                visible: visible, following: following, styleKey: null, rendered: { k: 0, x: 0, y: 0 }
+                visible: visible, following: following, styleKey: null, rendered: { k: 0, x: 0, y: 0 },
+                onRefused: onRefused
             };
             parent.__maplibre__ = entry;
             _entries.add(entry);
@@ -404,6 +479,7 @@ export function rendererMapLibreRender(
         entry.projection = projection;
         entry.size = size;
         entry.visible = visible;
+        entry.onRefused = onRefused;
         const [x, y] = projection.translate();
         entry.rendered = { k: projection.scale(), x: x, y: y };
 
@@ -412,6 +488,8 @@ export function rendererMapLibreRender(
         container.style.height = size[1] + 'px';
         container.style.transform = '';
         container.style.display = visible ? '' : 'none';
+        // on the layer itself, which iD stacks with a z-index, so it blends with the layers below
+        parent.style.mixBlendMode = multiply ? 'multiply' : '';
 
         const transform = entry.rendered;
         if (_libLoaded) {
@@ -432,6 +510,7 @@ export function rendererMapLibreRemove(selection: { each(fn: (this: HTMLElement)
         if (!entry) return;
         entry.map?.remove();
         entry.container.remove();
+        parent.style.mixBlendMode = '';
         _entries.delete(entry);
         delete parent.__maplibre__;
     });

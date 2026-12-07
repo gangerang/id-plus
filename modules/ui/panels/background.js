@@ -62,12 +62,29 @@ export function uiPanelBackground(context) {
 
     var debouncedGetMetadata = debounce(getMetadata, 250);
 
+
+    // the tile under the viewport center, when the background is drawn by MapLibre rather than as <img> tiles
+    function centerTile() {
+        var source = background.baseLayerSource();
+        if (!source) return null;
+        var z = Math.floor(context.map().zoom() - Math.log2(source.tileSize / 256));
+        z = Math.max(source.zoomExtent[0], Math.min(source.zoomExtent[1], z));
+        var center = context.map().center();
+        var n = Math.pow(2, z);
+        var lat = center[1] * Math.PI / 180;
+        return [
+            Math.floor((center[0] + 180) / 360 * n),
+            Math.floor((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2 * n),
+            z
+        ];
+    }
+
     function getMetadata(selection) {
         var tile = context.container().select('.layer-background img.tile-center');   // tile near viewport center
-        if (tile.empty()) return;
+        var d = tile.empty() ? centerTile() : tile.datum();
+        if (!d) return;
 
         var sourceId = _currSource.id;
-        var d = tile.datum();
         var zoom = (d && d.length >= 3 && d[2]) || Math.floor(context.map().zoom());
         var center = context.map().center();
 

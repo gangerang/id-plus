@@ -129,9 +129,9 @@ export function rendererBackgroundSource(data) {
     };
 
 
-    // PMTiles, vector tiles and elevation data are drawn by MapLibre rather than as <img> tiles
+    // Drawn by MapLibre, unless its server refuses (see `rendererMapLibreRefused`). 'None' has no tiles.
     source.usesMapLibre = function() {
-        return source.isPMTiles() || source.isVectorTiles() || !!source.mapStyle();
+        return !!source.template();
     };
 
 
@@ -146,7 +146,8 @@ export function rendererBackgroundSource(data) {
 
 
     source.url = function(coord) {
-        if (source.usesMapLibre()) return source.template();
+        // PMTiles and vector tiles are not loaded by URL
+        if (source.isPMTiles() || source.isVectorTiles() || source.mapStyle()) return source.template();
 
         var result = _template.replace(/#[\s\S]*/u, ''); // strip hash part of URL
         if (result === '') return result;   // source 'none'

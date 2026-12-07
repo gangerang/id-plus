@@ -3,7 +3,7 @@ import { t } from '../core/localizer';
 
 import { geoScaleToZoom, geoVecLength } from '../geo';
 import { utilPrefixCSSProperty, utilTiler } from '../util';
-import { rendererMapLibreRemove, rendererMapLibreRender } from './maplibre_layer';
+import { rendererMapLibreRefused, rendererMapLibreRemove, rendererMapLibreRender } from './maplibre_layer';
 
 
 export function rendererTileLayer(context) {
@@ -95,11 +95,14 @@ export function rendererTileLayer(context) {
 
     // Update tiles based on current state of `projection`.
     function background(selection) {
-        if (_source && _source.usesMapLibre && _source.usesMapLibre()) {
+        // iD's own tiles are kept for servers that don't allow cross-origin use, and for showing tile debug labels
+        if (_source && _source.usesMapLibre() && !rendererMapLibreRefused(_source) && !context.getDebug('tile')) {
             selection.selectAll('img, .tile-label-debug').remove();
             var zoom = geoScaleToZoom(_projection.scale(), 256);
             var visible = zoom >= _source.zoomExtent[0] - _underzoom && (_source.overzoom || zoom <= _source.zoomExtent[1]);
-            rendererMapLibreRender(context, selection, _source, _projection, tiler.size(), visible);
+            rendererMapLibreRender(context, selection, _source, _projection, tiler.size(), visible, function() {
+                background(selection);
+            });
             return;
         }
         rendererMapLibreRemove(selection);
