@@ -70,8 +70,8 @@
             "text": "shortcuts.browsing.display_options.wireframe"
           },
           {
-            "modifiers": ["⌥"],
-            "shortcuts": ["area_fill.wireframe.key"],
+            "modifiers": ["⇧"],
+            "shortcuts": ["O"],
             "text": "shortcuts.browsing.display_options.osm_data"
           },
           {

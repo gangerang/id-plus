@@ -98,7 +98,7 @@ export function uiSectionDataLayers(context) {
                     d3_select(this)
                         .call(uiTooltip()
                             .title(() => t.append('map_data.layers.' + d.id + '.tooltip'))
-                            .keys([uiCmd('⌥' + t('area_fill.wireframe.key'))])
+                            .keys(['⇧O'])
                             .placement('bottom')
                         );
                 } else {
