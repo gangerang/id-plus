@@ -6255,3 +6255,8 @@ textarea:focus:dir(rtl)::-webkit-resizer {
 .add-custom-source:hover {
     background: #f1f1f1;
 }
+.settings-custom-source .custom-source-field input.field-color {
+    width: 60px;
+    height: 30px;
+    padding: 2px;
+}

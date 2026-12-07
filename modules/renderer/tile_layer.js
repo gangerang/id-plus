@@ -173,7 +173,8 @@ export function rendererTileLayer(context) {
 
         function loadPMTile(d) {
             var node = this;
-            utilPMTilesImageURL(d.source.template(), d[2], d[0], d[1])
+            var color = d.source.color && d.source.color();
+            utilPMTilesImageURL(d.source.template(), d[2], d[0], d[1], color)
                 .then(function(url) {
                     if (!url) return error.call(node, null, d);
                     node.__objectURL__ = url;

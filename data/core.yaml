@@ -1020,7 +1020,9 @@ en:
       name: Name
       name_placeholder: e.g. Council aerials 2025
       template: URL template
-      template_hint: "TMS ({z}/{x}/{y}), WMS ({bbox}, {proj}) and Bing ({u}) templates are supported, as are raster PMTiles archives (a URL ending in .pmtiles)."
+      template_hint: "TMS ({z}/{x}/{y}), WMS ({bbox}, {proj}) and Bing ({u}) templates are supported, as are raster and vector PMTiles archives (a URL ending in .pmtiles)."
+      color: Colour
+      color_hint: Used to draw vector PMTiles data.
       min_zoom: Min zoom
       max_zoom: Max zoom
       attribution: Attribution

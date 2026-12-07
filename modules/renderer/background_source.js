@@ -607,6 +607,11 @@ rendererBackgroundSource.UserDefined = function(def) {
 
     source.isUserDefined = true;
 
+    // colour used to draw vector PMTiles
+    source.color = function() {
+        return _def.color;
+    };
+
     source.definition = function() {
         return { ..._def };
     };

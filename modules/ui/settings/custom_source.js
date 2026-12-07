@@ -3,6 +3,7 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { t } from '../../core/localizer';
 import { uiConfirm } from '../confirm';
 import { utilNoAuto, utilRebind } from '../../util';
+import { PMTILES_DEFAULT_COLOR, utilIsPMTiles } from '../../util/pmtiles';
 
 
 // Modal for adding, editing or deleting a saved custom background or overlay
@@ -73,6 +74,16 @@ export function uiSettingsCustomSource(context) {
             wrap.append('span')
                 .attr('class', 'custom-source-hint')
                 .call(t.append('settings.custom_source.template_hint'));
+        });
+
+        field('color', 'field-color-wrap', function(wrap) {
+            wrap.append('input')
+                .attr('type', 'color')
+                .attr('class', 'field-color')
+                .property('value', def.color || PMTILES_DEFAULT_COLOR);
+            wrap.append('span')
+                .attr('class', 'custom-source-hint')
+                .call(t.append('settings.custom_source.color_hint'));
         });
 
         var zoomRow = form.append('div')
@@ -146,6 +157,7 @@ export function uiSettingsCustomSource(context) {
             var template = value('.field-template');
             if (!template) return;
 
+            var color = value('.field-color');
             var saved = context.background().saveUserSource({
                 id: _source ? _source.id : undefined,
                 name: value('.field-name'),
@@ -153,7 +165,8 @@ export function uiSettingsCustomSource(context) {
                 overlay: value('.field-type') === 'overlay',
                 minZoom: zoomValue('.field-min-zoom'),
                 maxZoom: zoomValue('.field-max-zoom'),
-                attribution: value('.field-attribution') || undefined
+                attribution: value('.field-attribution') || undefined,
+                color: utilIsPMTiles(template) && color !== PMTILES_DEFAULT_COLOR ? color : undefined
             });
             this.blur();
             modal.close();

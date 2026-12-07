@@ -13,7 +13,7 @@ import { rendererBackgroundSource } from './background_source';
 import { rendererTileLayer } from './tile_layer';
 import { utilAesDecrypt, utilStringQs } from '../util';
 import { utilRebind } from '../util/rebind';
-import { utilPMTilesHeader } from '../util/pmtiles';
+import { utilPMTilesHeader, utilPMTilesIsVector } from '../util/pmtiles';
 import { patchHash } from '../behavior';
 
 
@@ -125,9 +125,10 @@ export function rendererBackground(context) {
     const def = source.definition();
     utilPMTilesHeader(source.template())
       .then(header => {
+        // vector tiles are drawn at every zoom, raster tiles are stretched above the archive's max zoom
         source.zoomExtent = [
           def.minZoom ?? header.minZoom,
-          def.maxZoom ?? header.maxZoom
+          def.maxZoom ?? (utilPMTilesIsVector(header) ? 22 : header.maxZoom)
         ];
         dispatch.call('change');
       })
