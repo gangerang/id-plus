@@ -22,7 +22,7 @@ if (fs.existsSync('./data/manual_imagery.json')) {
       const feature = {
         type: 'Feature',
         properties: { ...source, ...source.extent },
-        geometry: null,
+        geometry: source.geometry || null,
         bbox: source.bbox,
       };
       return feature;
