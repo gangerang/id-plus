@@ -341,7 +341,7 @@ export function utilSmoothLine(coords: Pt[], passes = 2, maxCut = Infinity): Pt[
 
 
 // A line drawn from mapping at 1:25,000, about ±10 m, made fit for OSM: the steps and zig-zags finer than its
-// accuracy thinned out, the corners left rounded off, and the points that add nothing dropped
+// accuracy thinned out, the corners left rounded off, and the points within 2 m of the rest dropped
 export function utilTidyLine(coords: Pt[]): Pt[] {
-    return utilSimplifyLine(utilSmoothLine(utilSimplifyLine(coords, 3), 2, 5), 0.5);
+    return utilSimplifyLine(utilSmoothLine(utilSimplifyLine(coords, 3), 2, 5), 2);
 }
