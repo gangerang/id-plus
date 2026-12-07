@@ -7,6 +7,7 @@ import { utilQsString, utilStringQs } from '../util';
 import { utilAesDecrypt } from '../util/aes';
 import { IntervalTasksQueue } from '../util/IntervalTasksQueue';
 import { localeDateString } from '../util/date';
+import { utilIsPMTiles } from '../util/pmtiles';
 
 var isRetina = window.devicePixelRatio && window.devicePixelRatio >= 2;
 
@@ -110,7 +111,17 @@ export function rendererBackgroundSource(data) {
     };
 
 
+    source.isPMTiles = function() {
+        return utilIsPMTiles(source.template());
+    };
+
+
     source.url = function(coord) {
+        // PMTiles tiles are read from the archive by the tile layer, this is only a cache key
+        if (source.isPMTiles()) {
+            return source.template() + '#' + coord[2] + '/' + coord[0] + '/' + coord[1];
+        }
+
         var result = _template.replace(/#[\s\S]*/u, ''); // strip hash part of URL
         if (result === '') return result;   // source 'none'
 

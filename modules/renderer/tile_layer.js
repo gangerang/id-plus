@@ -3,6 +3,7 @@ import { t } from '../core/localizer';
 
 import { geoScaleToZoom, geoVecLength } from '../geo';
 import { utilPrefixCSSProperty, utilTiler } from '../util';
+import { utilPMTilesImageURL } from '../util/pmtiles';
 
 
 export function rendererTileLayer(context) {
@@ -90,6 +91,10 @@ export function rendererTileLayer(context) {
             _projection.scale() * Math.PI - _projection.translate()[1]
         ];
 
+        if (_source) {
+            tiler.zoomExtent(_source.zoomExtent);   // may be updated from a PMTiles header
+        }
+
         render(selection);
     }
 
@@ -121,7 +126,28 @@ export function rendererTileLayer(context) {
             });
         }
 
+        function revokeObjectURL(node) {
+            if (node.__objectURL__) {
+                URL.revokeObjectURL(node.__objectURL__);
+                delete node.__objectURL__;
+            }
+        }
+
+        function loadPMTile(d) {
+            var node = this;
+            utilPMTilesImageURL(d.source.template(), d[2], d[0], d[1])
+                .then(function(url) {
+                    if (!url) return error.call(node, null, d);
+                    node.__objectURL__ = url;
+                    node.src = url;
+                })
+                .catch(function() {
+                    error.call(node, null, d);
+                });
+        }
+
         function load(d3_event, d) {
+            revokeObjectURL(this);
             _cache[d.url] = true;
             d3_select(this)
                 .on('error', null)
@@ -130,6 +156,7 @@ export function rendererTileLayer(context) {
         }
 
         function error(d3_event, d) {
+            revokeObjectURL(this);
             _cache[d.url] = false;
             d3_select(this)
                 .on('error', null)
@@ -201,9 +228,15 @@ export function rendererTileLayer(context) {
             .attr('draggable', 'false')
             .style('width', _tileSize + 'px')
             .style('height', _tileSize + 'px')
-            .attr('src', function(d) { return d.url; })
             .on('error', error)
             .on('load', load)
+            .each(function(d) {
+                if (d.source.isPMTiles && d.source.isPMTiles()) {
+                    loadPMTile.call(this, d);
+                } else {
+                    this.src = d.url;
+                }
+            })
           .merge(image)
             .style(transformProp, imageTransform)
             .classed('tile-debug', showDebug)

@@ -12,6 +12,7 @@ import { geoExtent, geoPolygonIntersectsPolygon } from '../geo';
 import { services } from '../services';
 import { svgPath } from './helpers';
 import { utilDetect } from '../util/detect';
+import { utilIsPMTiles } from '../util/pmtiles';
 import { utilArrayFlatten, utilArrayUnion, utilHashcode } from '../util';
 
 interface Feature extends GeoJsonFeature {
@@ -492,6 +493,12 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
         _fileList = null;
         _geojson = null;
         _src = null;
+
+        // PMTiles archives are read tile by tile, never downloaded whole
+        if (utilIsPMTiles(url)) {
+            drawData.template(url);
+            return this;
+        }
 
         // strip off any querystring/hash from the url before checking extension
         var testUrl = url.split(/[?#]/)[0];

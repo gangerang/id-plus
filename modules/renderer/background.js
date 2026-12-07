@@ -13,6 +13,7 @@ import { rendererBackgroundSource } from './background_source';
 import { rendererTileLayer } from './tile_layer';
 import { utilAesDecrypt, utilStringQs } from '../util';
 import { utilRebind } from '../util/rebind';
+import { utilPMTilesHeader } from '../util/pmtiles';
 import { patchHash } from '../behavior';
 
 
@@ -98,7 +99,9 @@ export function rendererBackground(context) {
         _imageryIndex.backgrounds.unshift(custom);
 
         loadUserSources().forEach(def => {
-          _imageryIndex.backgrounds.push(rendererBackgroundSource.UserDefined(def));
+          const source = rendererBackgroundSource.UserDefined(def);
+          _imageryIndex.backgrounds.push(source);
+          applyPMTilesHeader(source);
         });
 
         return _imageryIndex;
@@ -113,6 +116,22 @@ export function rendererBackground(context) {
     } catch {
       return [];
     }
+  }
+
+
+  // fill in the zoom range of a PMTiles source from its header, unless set by the user
+  function applyPMTilesHeader(source) {
+    if (!source.isPMTiles()) return;
+    const def = source.definition();
+    utilPMTilesHeader(source.template())
+      .then(header => {
+        source.zoomExtent = [
+          def.minZoom ?? header.minZoom,
+          def.maxZoom ?? header.maxZoom
+        ];
+        dispatch.call('change');
+      })
+      .catch(err => console.error(err));
   }
 
 
@@ -421,6 +440,7 @@ export function rendererBackground(context) {
     }
     const source = rendererBackgroundSource.UserDefined(def);
     source.isBlocked = isTemplateBlocked(def.template);
+    applyPMTilesHeader(source);
 
     const index = _imageryIndex.backgrounds.findIndex(d => d.id === def.id);
     const previous = index === -1 ? null : _imageryIndex.backgrounds[index];

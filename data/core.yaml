@@ -1020,7 +1020,7 @@ en:
       name: Name
       name_placeholder: e.g. Council aerials 2025
       template: URL template
-      template_hint: "TMS ({z}/{x}/{y}), WMS ({bbox}, {proj}) and Bing ({u}) templates are supported."
+      template_hint: "TMS ({z}/{x}/{y}), WMS ({bbox}, {proj}) and Bing ({u}) templates are supported, as are raster PMTiles archives (a URL ending in .pmtiles)."
       min_zoom: Min zoom
       max_zoom: Max zoom
       attribution: Attribution
@@ -1033,7 +1033,7 @@ en:
         label: "Browse files"
       or: "Or"
       url:
-        instructions: "Enter a data file URL or vector tile URL template. Valid tokens are:\n   {zoom} or {z}, {x}, {y} for Z/X/Y tile scheme"
+        instructions: "Enter a data file URL, a vector PMTiles archive URL (ending in .pmtiles) or a vector tile URL template. Valid tokens are:\n   {zoom} or {z}, {x}, {y} for Z/X/Y tile scheme"
         placeholder: Enter a URL
   preferences:
     title: Preferences

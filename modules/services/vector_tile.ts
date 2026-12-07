@@ -10,6 +10,8 @@ import { VectorTile } from '@mapbox/vector-tile';
 import type { Projection } from '../geo/raw_mercator';
 import type { Tile } from '../util/tiler';
 import { utilHashcode, utilRebind, utilTiler } from '../util';
+import { geoExtent } from '../geo';
+import { utilIsPMTiles, utilPMTilesArchive } from '../util/pmtiles';
 
 interface MergeCache {
     [propertyHash: number]: VectorTileFeature[];
@@ -31,6 +33,9 @@ interface VectorTileSource {
     };
     canMerge: {
         [z: number]: MergeCache;
+    };
+    pmtilesParents?: {
+        [tileId: string]: Promise<VectorTileFeature[]>;
     };
 }
 
@@ -119,8 +124,68 @@ function vtToGeoJSON(data: ArrayBuffer, tile: Tile, mergeCache: MergeCache) {
 }
 
 
+function tileAt(x: number, y: number, z: number): Tile {
+    var n = Math.pow(2, z);
+    var lon = function(x: number) { return x / n * 360 - 180; };
+    var lat = function(y: number) { return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI; };
+    return {
+        id: x + ',' + y + ',' + z,
+        xyz: [x, y, z],
+        extent: geoExtent([lon(x), lat(y + 1)], [lon(x + 1), lat(y)])
+    } as Tile;
+}
+
+
+// Above the archive's max zoom, features are decoded from the max zoom ancestor tile
+// and shared between its descendants (duplicates are removed by feature hash)
+function loadPMTile(source: VectorTileSource, tile: Tile) {
+    var controller = new AbortController();
+    source.inflight[tile.id] = controller;
+    var archive = utilPMTilesArchive(source.template);
+
+    archive.getHeader()
+        .then(function(header) {
+            var [x, y, z] = tile.xyz;
+            if (z < header.minZoom) return [];
+            var dz = Math.max(0, z - header.maxZoom);
+            var parent = tileAt(x >> dz, y >> dz, z - dz);
+
+            source.pmtilesParents = source.pmtilesParents || {};
+            if (!source.pmtilesParents[parent.id]) {
+                source.pmtilesParents[parent.id] = archive
+                    .getZxy(parent.xyz[2], parent.xyz[0], parent.xyz[1])
+                    .then(function(response) {
+                        if (!response || !response.data) return [];
+                        var pz = parent.xyz[2];
+                        if (!source.canMerge[pz]) source.canMerge[pz] = {};
+                        return vtToGeoJSON(response.data, parent, source.canMerge[pz]);
+                    })
+                    .catch(function(err) {
+                        if (source.pmtilesParents) delete source.pmtilesParents[parent.id];
+                        throw err;
+                    });
+            }
+            return source.pmtilesParents[parent.id];
+        })
+        .then(function(features) {
+            if (controller.signal.aborted) return;
+            delete source.inflight[tile.id];
+            source.loaded[tile.id] = features;
+            if (features.length) dispatch.call('loadedData');
+        })
+        .catch(function() {
+            delete source.inflight[tile.id];
+        });
+}
+
+
 function loadTile(source: VectorTileSource, tile: Tile) {
     if (source.loaded[tile.id] || source.inflight[tile.id]) return;
+
+    if (utilIsPMTiles(source.template)) {
+        loadPMTile(source, tile);
+        return;
+    }
 
     var url = source.template
         .replace('{x}', String(tile.xyz[0]))
