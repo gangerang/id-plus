@@ -1,0 +1,10 @@
+.git
+node_modules
+coverage
+dist/*.js
+dist/*.css
+dist/*.map
+dist/data
+dist/mapillary-js
+dist/maplibre-gl
+dist/pannellum
