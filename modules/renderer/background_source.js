@@ -129,6 +129,7 @@ export function rendererBackgroundSource(data) {
 
 
     source.vectorStyle = function() {
+        if (data.vectorStyle === 'shortbread-features') return { kind: 'shortbread-features' };
         if (data.vectorStyle === 'shortbread' || /\/shortbread/.test(source.template())) {
             return { kind: 'shortbread' };
         }
@@ -148,7 +149,7 @@ export function rendererBackgroundSource(data) {
             tileSize: source.tileSize,
             minZoom: data.vectorMinZoom ?? 0,
             maxZoom: data.vectorMaxZoom ?? 14,
-            detailZoom: style.kind === 'shortbread' ? (data.vectorMaxZoom ?? 14) : undefined
+            detailZoom: style.kind !== 'single' ? (data.vectorMaxZoom ?? 14) : undefined
         });
     };
 
@@ -156,7 +157,7 @@ export function rendererBackgroundSource(data) {
     source.url = function(coord) {
         // drawn tiles are not loaded by URL, this is only a cache key
         if (source.drawsTiles()) {
-            return source.template() + '#' + coord[2] + '/' + coord[0] + '/' + coord[1];
+            return source.template() + '#' + source.vectorStyle().kind + '/' + coord[2] + '/' + coord[0] + '/' + coord[1];
         }
 
         var result = _template.replace(/#[\s\S]*/u, ''); // strip hash part of URL

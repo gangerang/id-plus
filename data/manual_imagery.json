@@ -131,9 +131,30 @@
             "text": "© OpenStreetMap contributors",
             "url": "https://www.openstreetmap.org/copyright"
         },
-        "description": "Water, tracks (fire trails) and paths with their names, drawn from the OpenStreetMap vector tiles",
+        "description": "Water, tracks (fire trails) and paths with their names, drawn from the OpenStreetMap vector tiles. Tracks closed to cars are orange; dashes get sparser for rougher track grades; bridges are cased",
         "tileSize": 512,
         "vectorStyle": "shortbread",
+        "vectorMaxZoom": 14,
+        "extent": {
+            "min_zoom": 12,
+            "max_zoom": 22
+        }
+    },
+    {
+        "id": "osmf-shortbread-walking",
+        "name": "OpenStreetMap walking features",
+        "type": "tms",
+        "category": "osmbasedmap",
+        "overlay": true,
+        "url": "https://vector.openstreetmap.org/shortbread_v1/{zoom}/{x}/{y}.mvt",
+        "attribution": {
+            "required": true,
+            "text": "© OpenStreetMap contributors",
+            "url": "https://www.openstreetmap.org/copyright"
+        },
+        "description": "Lookouts, information boards, toilets, shelters, campsites, drinking water, historic sites, towers, car parks and stations, with place and lake names, land cover outlines and dams, drawn from the OpenStreetMap vector tiles",
+        "tileSize": 512,
+        "vectorStyle": "shortbread-features",
         "vectorMaxZoom": 14,
         "extent": {
             "min_zoom": 12,
