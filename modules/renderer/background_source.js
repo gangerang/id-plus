@@ -7,7 +7,8 @@ import { utilQsString, utilStringQs } from '../util';
 import { utilAesDecrypt } from '../util/aes';
 import { IntervalTasksQueue } from '../util/IntervalTasksQueue';
 import { localeDateString } from '../util/date';
-import { utilIsPMTiles } from '../util/pmtiles';
+import { utilIsPMTiles, utilIsVectorTileTemplate, utilPMTilesImageURL, utilVectorTileImageURL } from '../util/pmtiles';
+import { VECTOR_DEFAULT_COLOR } from '../util/vector_tile_image';
 
 var isRetina = window.devicePixelRatio && window.devicePixelRatio >= 2;
 
@@ -116,9 +117,45 @@ export function rendererBackgroundSource(data) {
     };
 
 
-    source.url = function(coord) {
-        // PMTiles tiles are read from the archive by the tile layer, this is only a cache key
+    source.isVectorTiles = function() {
+        return utilIsVectorTileTemplate(source.template());
+    };
+
+
+    // PMTiles and vector tile sources are read and drawn here, rather than loaded by URL
+    source.drawsTiles = function() {
+        return source.isPMTiles() || source.isVectorTiles();
+    };
+
+
+    source.vectorStyle = function() {
+        if (data.vectorStyle === 'shortbread' || /\/shortbread/.test(source.template())) {
+            return { kind: 'shortbread' };
+        }
+        return { kind: 'single', color: (source.color && source.color()) || VECTOR_DEFAULT_COLOR };
+    };
+
+
+    // Resolves to an object URL for the tile image, or null where there is no tile
+    source.drawTile = function(coord) {
+        var z = coord[2], x = coord[0], y = coord[1];
+        var style = source.vectorStyle();
         if (source.isPMTiles()) {
+            return utilPMTilesImageURL(source.template(), z, x, y, style, source.tileSize);
+        }
+        return utilVectorTileImageURL(source.template(), z, x, y, {
+            style: style,
+            tileSize: source.tileSize,
+            minZoom: data.vectorMinZoom ?? 0,
+            maxZoom: data.vectorMaxZoom ?? 14,
+            detailZoom: style.kind === 'shortbread' ? (data.vectorMaxZoom ?? 14) : undefined
+        });
+    };
+
+
+    source.url = function(coord) {
+        // drawn tiles are not loaded by URL, this is only a cache key
+        if (source.drawsTiles()) {
             return source.template() + '#' + coord[2] + '/' + coord[0] + '/' + coord[1];
         }
 

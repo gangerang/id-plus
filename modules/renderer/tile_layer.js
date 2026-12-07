@@ -3,7 +3,6 @@ import { t } from '../core/localizer';
 
 import { geoScaleToZoom, geoVecLength } from '../geo';
 import { utilPrefixCSSProperty, utilTiler } from '../util';
-import { utilPMTilesImageURL } from '../util/pmtiles';
 
 
 export function rendererTileLayer(context) {
@@ -171,10 +170,9 @@ export function rendererTileLayer(context) {
             }
         }
 
-        function loadPMTile(d) {
+        function drawTile(d) {
             var node = this;
-            var color = d.source.color && d.source.color();
-            utilPMTilesImageURL(d.source.template(), d[2], d[0], d[1], color)
+            d.source.drawTile(d)
                 .then(function(url) {
                     if (!url) return error.call(node, null, d);
                     node.__objectURL__ = url;
@@ -272,8 +270,8 @@ export function rendererTileLayer(context) {
             .on('error', error)
             .on('load', load)
             .each(function(d) {
-                if (d.source.isPMTiles && d.source.isPMTiles()) {
-                    loadPMTile.call(this, d);
+                if (d.source.drawsTiles && d.source.drawsTiles()) {
+                    drawTile.call(this, d);
                 } else {
                     this.src = d.url;
                 }

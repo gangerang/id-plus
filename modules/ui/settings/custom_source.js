@@ -3,7 +3,8 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { t } from '../../core/localizer';
 import { uiConfirm } from '../confirm';
 import { utilNoAuto, utilRebind } from '../../util';
-import { PMTILES_DEFAULT_COLOR, utilIsPMTiles } from '../../util/pmtiles';
+import { utilIsPMTiles, utilIsVectorTileTemplate } from '../../util/pmtiles';
+import { VECTOR_DEFAULT_COLOR } from '../../util/vector_tile_image';
 
 
 // Modal for adding, editing or deleting a saved custom background or overlay
@@ -80,7 +81,7 @@ export function uiSettingsCustomSource(context) {
             wrap.append('input')
                 .attr('type', 'color')
                 .attr('class', 'field-color')
-                .property('value', def.color || PMTILES_DEFAULT_COLOR);
+                .property('value', def.color || VECTOR_DEFAULT_COLOR);
             wrap.append('span')
                 .attr('class', 'custom-source-hint')
                 .call(t.append('settings.custom_source.color_hint'));
@@ -166,7 +167,7 @@ export function uiSettingsCustomSource(context) {
                 minZoom: zoomValue('.field-min-zoom'),
                 maxZoom: zoomValue('.field-max-zoom'),
                 attribution: value('.field-attribution') || undefined,
-                color: utilIsPMTiles(template) && color !== PMTILES_DEFAULT_COLOR ? color : undefined
+                color: (utilIsPMTiles(template) || utilIsVectorTileTemplate(template)) && color !== VECTOR_DEFAULT_COLOR ? color : undefined
             });
             this.blur();
             modal.close();

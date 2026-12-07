@@ -188660,6 +188660,21 @@
     "overlay": true
   },
   {
+    "id": "osmf-shortbread-outdoors",
+    "name": "OpenStreetMap water, tracks and paths",
+    "type": "tms",
+    "template": "https://vector.openstreetmap.org/shortbread_v1/{zoom}/{x}/{y}.mvt",
+    "category": "osmbasedmap",
+    "zoomExtent": [12, 22],
+    "terms_url": "https://www.openstreetmap.org/copyright",
+    "terms_text": "© OpenStreetMap contributors",
+    "description": "Water, tracks (fire trails) and paths with their names, drawn from the OpenStreetMap vector tiles",
+    "overlay": true,
+    "tileSize": 512,
+    "vectorStyle": "shortbread",
+    "vectorMaxZoom": 14
+  },
+  {
     "id": "osm-hu-ortho",
     "name": "openstreetmap.hu orthophotos",
     "type": "tms",

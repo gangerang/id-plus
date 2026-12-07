@@ -1,11 +1,10 @@
 import { PMTiles, TileType, type Header } from 'pmtiles';
-import { PbfReader } from 'pbf';
-import { VectorTile } from '@mapbox/vector-tile';
+import type { VectorTile } from '@mapbox/vector-tile';
+import { utilDecodeVectorTile, utilDrawVectorTile, type VectorStyle } from './vector_tile_image';
 
 const _archives = new Map<string, PMTiles>();
 const _vectorTiles = new Map<string, Promise<VectorTile | null>>();
-const MAX_CACHED_VECTOR_TILES = 64;
-const VECTOR_TILE_PIXELS = 512;   // drawn at 2x for sharp lines on high density screens
+const MAX_CACHED_VECTOR_TILES = 128;
 
 const MIME_TYPES: Partial<Record<TileType, string>> = {
     [TileType.Png]: 'image/png',
@@ -14,13 +13,18 @@ const MIME_TYPES: Partial<Record<TileType, string>> = {
     [TileType.Avif]: 'image/avif',
 };
 
-export const PMTILES_DEFAULT_COLOR = '#e6007e';
-
 
 // `pmtiles://https://…` or any URL ending in `.pmtiles`
 export function utilIsPMTiles(template: string | null | undefined): boolean {
     if (!template) return false;
     return /^pmtiles:\/\//i.test(template) || /\.pmtiles([?#]|$)/i.test(template);
+}
+
+
+// a Z/X/Y vector tile URL template, e.g. ending in `.mvt` or `.pbf`
+export function utilIsVectorTileTemplate(template: string | null | undefined): boolean {
+    if (!template) return false;
+    return /\{z(oom)?\}/.test(template) && /\.(mvt|pbf)([?#]|$)/i.test(template);
 }
 
 
@@ -45,16 +49,38 @@ export function utilPMTilesIsVector(header: Header): boolean {
 }
 
 
-// Resolves to an object URL for the tile, or null where the archive has no tile.
-// Vector tiles are drawn as an image in `color`, from the max zoom ancestor above the archive's max zoom.
+function cachedVectorTile(key: string, load: () => Promise<VectorTile | null>) {
+    let tile = _vectorTiles.get(key);
+    if (!tile) {
+        tile = load().catch(err => {
+            _vectorTiles.delete(key);
+            throw err;
+        });
+        _vectorTiles.set(key, tile);
+        if (_vectorTiles.size > MAX_CACHED_VECTOR_TILES) {
+            _vectorTiles.delete(_vectorTiles.keys().next().value!);
+        }
+    }
+    return tile;
+}
+
+
+// Resolves to an object URL for a PMTiles tile, or null where the archive has no raster tile.
+// Vector tiles are drawn as an image.
 export async function utilPMTilesImageURL(
-    template: string, z: number, x: number, y: number, color?: string
+    template: string, z: number, x: number, y: number, style: VectorStyle, tileSize: number
 ): Promise<string | null> {
     const archive = utilPMTilesArchive(template);
     const header = await archive.getHeader();
 
     if (utilPMTilesIsVector(header)) {
-        const blob = await drawVectorTile(template, archive, header, z, x, y, color || PMTILES_DEFAULT_COLOR);
+        const fetchTile = (tz: number, tx: number, ty: number) => cachedVectorTile(
+            template + '#' + tz + '/' + tx + '/' + ty,
+            () => archive.getZxy(tz, tx, ty).then(r => (r && r.data) ? utilDecodeVectorTile(r.data) : null)
+        );
+        const blob = await utilDrawVectorTile(fetchTile, z, x, y, {
+            minZoom: header.minZoom, maxZoom: header.maxZoom, tileSize: tileSize, style: style
+        });
         return URL.createObjectURL(blob);
     }
 
@@ -66,85 +92,26 @@ export async function utilPMTilesImageURL(
 }
 
 
-function getVectorTile(template: string, archive: PMTiles, z: number, x: number, y: number) {
-    const key = template + '#' + z + '/' + x + '/' + y;
-    let tile = _vectorTiles.get(key);
-    if (!tile) {
-        tile = archive.getZxy(z, x, y)
-            .then(response => (response && response.data) ? new VectorTile(new PbfReader(response.data)) : null)
-            .catch(err => {
-                _vectorTiles.delete(key);
-                throw err;
+// Resolves to an object URL for a Z/X/Y vector tile source, drawn as an image
+export async function utilVectorTileImageURL(
+    template: string, z: number, x: number, y: number,
+    options: { style: VectorStyle, tileSize: number, minZoom: number, maxZoom: number, detailZoom?: number }
+): Promise<string> {
+    const fetchTile = (tz: number, tx: number, ty: number) => {
+        const url = template
+            .replace('{x}', String(tx))
+            .replace('{y}', String(ty))
+            .replace(/\{z(oom)?\}/, String(tz))
+            .replace(/\{switch:([^}]+)\}/, (s, r) => {
+                const subdomains = r.split(',');
+                return subdomains[(tx + ty) % subdomains.length];
             });
-        _vectorTiles.set(key, tile);
-        if (_vectorTiles.size > MAX_CACHED_VECTOR_TILES) {
-            _vectorTiles.delete(_vectorTiles.keys().next().value!);
-        }
-    }
-    return tile;
-}
-
-
-async function drawVectorTile(
-    template: string, archive: PMTiles, header: Header, z: number, x: number, y: number, color: string
-): Promise<Blob> {
-    const size = VECTOR_TILE_PIXELS;
-    const canvas = new OffscreenCanvas(size, size);
-    const ctx = canvas.getContext('2d')!;
-
-    const dz = Math.max(0, z - header.maxZoom);
-    const parentX = x >> dz;
-    const parentY = y >> dz;
-    const tile = z < header.minZoom ? null : await getVectorTile(template, archive, z - dz, parentX, parentY);
-
-    if (tile) {
-        const scale = Math.pow(2, dz);
-        const offsetX = x - parentX * scale;
-        const offsetY = y - parentY * scale;
-
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-
-        for (const layerID of Object.keys(tile.layers)) {
-            const layer = tile.layers[layerID];
-            for (let i = 0; i < layer.length; i++) {
-                const feature = layer.feature(i);
-                const k = size * scale / feature.extent;
-                const px = (p: { x: number }) => p.x * k - offsetX * size;
-                const py = (p: { y: number }) => p.y * k - offsetY * size;
-                const rings = feature.loadGeometry();
-
-                if (feature.type === 1) {
-                    for (const ring of rings) {
-                        for (const p of ring) {
-                            ctx.beginPath();
-                            ctx.arc(px(p), py(p), 7, 0, 2 * Math.PI);
-                            ctx.globalAlpha = 0.8;
-                            ctx.fill();
-                        }
-                    }
-                    continue;
-                }
-
-                ctx.beginPath();
-                for (const ring of rings) {
-                    ring.forEach((p, j) => j ? ctx.lineTo(px(p), py(p)) : ctx.moveTo(px(p), py(p)));
-                    if (feature.type === 3) ctx.closePath();
-                }
-                if (feature.type === 3) {
-                    ctx.globalAlpha = 0.3;
-                    ctx.fill('evenodd');
-                    ctx.lineWidth = 2;
-                } else {
-                    ctx.lineWidth = 4;
-                }
-                ctx.globalAlpha = 0.9;
-                ctx.stroke();
-            }
-        }
-    }
-
-    return canvas.convertToBlob({ type: 'image/png' });
+        return cachedVectorTile(url, () => fetch(url).then(response => {
+            if (response.status === 404 || response.status === 204) return null;
+            if (!response.ok) throw new Error(response.status + ' ' + response.statusText);
+            return response.arrayBuffer().then(data => data.byteLength ? utilDecodeVectorTile(data) : null);
+        }));
+    };
+    const blob = await utilDrawVectorTile(fetchTile, z, x, y, options);
+    return URL.createObjectURL(blob);
 }
