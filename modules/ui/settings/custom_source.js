@@ -105,6 +105,20 @@ export function uiSettingsCustomSource(context) {
                     .property('value', item[2] ?? '');
             });
 
+        field('record_as', 'field-record-as-wrap', function(wrap) {
+            var select = wrap.append('select')
+                .attr('class', 'field-record-as');
+            ['', 'aerial', 'imagery', 'data'].forEach(function(kind) {
+                select.append('option')
+                    .attr('value', kind)
+                    .call(t.append('settings.custom_source.record_as_' + (kind || 'auto')));
+            });
+            select.property('value', def.recordAs || '');
+            wrap.append('span')
+                .attr('class', 'custom-source-hint')
+                .call(t.append('settings.custom_source.record_as_hint'));
+        });
+
         field('attribution', 'field-attribution-wrap', function(wrap) {
             wrap.append('input')
                 .attr('type', 'text')
@@ -167,6 +181,7 @@ export function uiSettingsCustomSource(context) {
                 minZoom: zoomValue('.field-min-zoom'),
                 maxZoom: zoomValue('.field-max-zoom'),
                 attribution: value('.field-attribution') || undefined,
+                recordAs: value('.field-record-as') || undefined,
                 color: (utilIsPMTiles(template) || utilIsVectorTileTemplate(template)) && color !== VECTOR_DEFAULT_COLOR ? color : undefined
             });
             this.blur();

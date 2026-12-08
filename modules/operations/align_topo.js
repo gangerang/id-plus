@@ -142,10 +142,10 @@ export function operationAlignTopo(context, selectedIDs) {
             return;
         }
         const history = context.history();
-        const used = history.currentImageryUsed();
-        history.imageryUsed(used.concat(label));
+        const used = history.currentDataUsed();
+        history.dataUsed(used.concat(label));
         context.perform(action, annotation);
-        history.imageryUsed(used);
+        history.dataUsed(used);
         context.validator().validate();
     }
 

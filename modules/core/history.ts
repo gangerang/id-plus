@@ -58,6 +58,8 @@ interface Stack {
     graph: coreGraph;
     annotation?: string;
     imageryUsed?: string[];
+    // datasets the edit was made from, for the changeset's `source` tag
+    dataUsed?: string[];
     photoOverlaysUsed?: string[];
     transform?: ZoomTransform;
     selectedIDs?: EntityId[];
@@ -109,6 +111,7 @@ export class coreHistory extends EventDispatcher<EventMap> {
 
     private duration = 150;
     private _imageryUsed: string[] = [];
+    private _dataUsed: string[] = [];
     private _photoOverlaysUsed: string[] = [];
     private _checkpoints: { [key: string]: { stack: Stack[]; index: number; } } = {};
     private _pausedGraph: coreGraph | undefined | null;
@@ -141,6 +144,7 @@ export class coreHistory extends EventDispatcher<EventMap> {
             graph: graph,
             annotation: annotation,
             imageryUsed: this._imageryUsed,
+            dataUsed: this._dataUsed,
             photoOverlaysUsed: this._photoOverlaysUsed,
             transform: this.context.projection.transform(),
             selectedIDs: this.context.selectedIDs()
@@ -414,6 +418,46 @@ export class coreHistory extends EventDispatcher<EventMap> {
         }
 
 
+        dataUsed(sources?: string[]) {
+            if (sources) {
+                this._dataUsed = sources;
+                return this;
+            } else {
+                var s = new Set<string>();
+                this._stack.slice(1, this._index + 1).forEach(function(state) {
+                    (state.dataUsed || []).forEach(function(source) { s.add(source); });
+                });
+                return Array.from(s);
+            }
+        }
+
+
+        currentDataUsed() {
+            return this._dataUsed.slice();
+        }
+
+
+        // how many of the edits each imagery source and dataset was recorded for, most first
+        sourceCounts() {
+            var edits = this._stack.slice(1, this._index + 1);
+            function count(list: (state: Stack) => string[] | undefined) {
+                var counts = new Map<string, number>();
+                edits.forEach(function(state) {
+                    new Set(list(state) || []).forEach(function(source) {
+                        if (source !== 'Custom') counts.set(source, (counts.get(source) || 0) + 1);
+                    });
+                });
+                return Array.from(counts, function([source, n]) { return { source: source, count: n }; })
+                    .sort(function(a, b) { return b.count - a.count || a.source.localeCompare(b.source); });
+            }
+            return {
+                edits: edits.length,
+                imagery: count(function(state) { return state.imageryUsed; }),
+                data: count(function(state) { return state.dataUsed; })
+            };
+        }
+
+
         photoOverlaysUsed(sources?: string[]) {
             if (sources) {
                 this._photoOverlaysUsed = sources;
@@ -589,6 +633,7 @@ export class coreHistory extends EventDispatcher<EventMap> {
                 if (modified.length) x.modified = modified;
                 if (deleted.length) x.deleted = deleted;
                 if (i.imageryUsed) x.imageryUsed = i.imageryUsed;
+                if (i.dataUsed) x.dataUsed = i.dataUsed;
                 if (i.photoOverlaysUsed) x.photoOverlaysUsed = i.photoOverlaysUsed;
                 if (i.annotation) x.annotation = i.annotation;
                 if (i.transform) x.transform = i.transform;
@@ -705,6 +750,7 @@ export class coreHistory extends EventDispatcher<EventMap> {
                         graph: new coreGraph(this._stack[0].graph).load(entities),
                         annotation: d.annotation,
                         imageryUsed: d.imageryUsed,
+                        dataUsed: d.dataUsed,
                         photoOverlaysUsed: d.photoOverlaysUsed,
                         transform: d.transform,
                         selectedIDs: d.selectedIDs

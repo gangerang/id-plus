@@ -356,6 +356,34 @@ describe('iD.coreHistory', function () {
         });
     });
 
+    describe('#sourceCounts', function() {
+        it('counts the edits each imagery source and dataset was recorded for', function() {
+            history.imageryUsed(['Aerial']);
+            history.dataUsed(['Topo']);
+            history.perform(actionAddNode('n-1'));
+            history.dataUsed(['Topo', 'Hydro']);
+            history.perform(actionAddNode('n-2'));
+            history.imageryUsed(['Custom']);
+            history.perform(actionAddNode('n-3'));
+
+            expect(history.sourceCounts()).toEqual({
+                edits: 3,
+                imagery: [{ source: 'Aerial', count: 2 }],
+                data: [{ source: 'Topo', count: 3 }, { source: 'Hydro', count: 2 }]
+            });
+            expect(history.dataUsed()).toEqual(['Topo', 'Hydro']);
+        });
+
+        it('keeps the datasets through a save and restore', function() {
+            history.dataUsed(['Hydro']);
+            history.perform(actionAddNode('n-1'), 'add');
+            var json = history.toJSON();
+            history.reset();
+            history.fromJSON(json, false);
+            expect(history.dataUsed()).toEqual(['Hydro']);
+        });
+    });
+
     describe('#toJSON', function() {
         it('doesn\'t generate unsaveable changes', function() {
             history.perform(actionAddNode('n-1'));

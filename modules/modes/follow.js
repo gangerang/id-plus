@@ -422,13 +422,13 @@ export function modeFollow(context) {
 
     function perform(action, annotation, pieces) {
         const history = context.history();
-        const used = history.currentImageryUsed();
+        const used = history.currentDataUsed();
         const sources = [];
         if (pieces.some(p => p.source === 'topo')) sources.push(TOPO_LABEL);
         if (pieces.some(p => p.source === 'terrain')) sources.push(ELEVATION_LABEL);
-        history.imageryUsed(used.concat(sources));
+        history.dataUsed(used.concat(sources));
         context.perform(action, annotation);
-        history.imageryUsed(used);
+        history.dataUsed(used);
         context.validator().validate();
     }
 

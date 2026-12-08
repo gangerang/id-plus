@@ -27869,7 +27869,8 @@
     "mapStyle": "contours",
     "demEncoding": "mapbox",
     "dataMinZoom": 5,
-    "dataMaxZoom": 16
+    "dataMaxZoom": 16,
+    "recordedName": "Bushwalking Maps elevation"
   },
   {
     "id": "Cook_IL_2020",
@@ -62426,7 +62427,8 @@
     "mapStyle": "hillshade",
     "demEncoding": "mapbox",
     "dataMinZoom": 5,
-    "dataMaxZoom": 16
+    "dataMaxZoom": 16,
+    "recordedName": "Bushwalking Maps elevation"
   },
   {
     "id": "hu-hillshade",
@@ -248016,7 +248018,8 @@
     "description": "Where people go, from Strava's activities, for all sports or for running",
     "overlay": true,
     "tileSize": 512,
-    "mapStyle": "heatmap"
+    "mapStyle": "heatmap",
+    "recordAs": "imagery"
   },
   {
     "id": "Stuttgart-latest",
@@ -251159,7 +251162,8 @@
     "mapStyle": "terrain",
     "demEncoding": "mapbox",
     "dataMinZoom": 5,
-    "dataMaxZoom": 16
+    "dataMaxZoom": 16,
+    "recordedName": "Bushwalking Maps elevation"
   },
   {
     "id": "USGS-The-National-Map-Topo",

@@ -102,8 +102,9 @@ export function rendererBackgroundSource(data) {
     };
 
 
+    // the name recorded in the changeset's `imagery_used` or `source`
     source.imageryUsed = function() {
-        return _name || source.id;
+        return data.recordedName || _name || source.id;
     };
 
 
@@ -664,6 +665,8 @@ rendererBackgroundSource.UserDefined = function(def) {
     var _def = { ...def };
 
     source.isUserDefined = true;
+    // how edits made with it are recorded: 'aerial', 'imagery' or 'data', or unset to go by its template
+    source.recordAs = def.recordAs || undefined;
 
     // colour used to draw vector PMTiles
     source.color = function() {

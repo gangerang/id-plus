@@ -14,11 +14,26 @@ import { stravaHeatKey } from '../../config/id.js';
 import { rendererTileLayer } from './tile_layer';
 import { utilAesDecrypt, utilStringQs } from '../util';
 import { utilRebind } from '../util/rebind';
-import { utilPMTilesHeader, utilPMTilesIsVector } from '../util/pmtiles';
+import { utilIsVectorTileTemplate, utilPMTilesHeader, utilPMTilesIsVector } from '../util/pmtiles';
 import { patchHash } from '../behavior';
 
 
 let _imageryIndex = null;
+
+const AERIAL = new Set(['photo', 'historicphoto']);
+
+// How edits made with a source showing are recorded in the changeset: 'aerial' or 'imagery' in `imagery_used`,
+// 'data' in `source`, or 'none' for maps drawn from OpenStreetMap itself. A source can say so with `recordAs`;
+// otherwise it follows the source's category, and sources without one (Bing, the user's own raster templates)
+// count as imagery, as iD has always counted them
+function recordAs(source) {
+  if (source.recordAs) return source.recordAs;
+  const category = source.category;
+  if (AERIAL.has(category)) return 'aerial';
+  if (category === 'osmbasedmap') return 'none';
+  if (!category) return source.isUserDefined && utilIsVectorTileTemplate(source.template()) ? 'data' : 'imagery';
+  return 'data';
+}
 
 export function rendererBackground(context) {
   const dispatch = d3_dispatch('change');
@@ -292,20 +307,26 @@ export function rendererBackground(context) {
     });
 
     let imageryUsed = [];
+    let dataUsed = [];
     let photoOverlaysUsed = [];
+    const record = source => {
+      const kind = recordAs(source);
+      if (kind === 'data') dataUsed.push(source.imageryUsed());
+      else if (kind !== 'none') imageryUsed.push(source.imageryUsed());
+    };
 
     const currUsed = currSource.imageryUsed();
     if (currUsed && _isValid) {
-      imageryUsed.push(currUsed);
+      record(currSource);
     }
 
     _overlayLayers
       .filter(d => !d.source().isLocatorOverlay() && !d.source().isHidden())
-      .forEach(d => imageryUsed.push(d.source().imageryUsed()));
+      .forEach(d => record(d.source()));
 
     const dataLayer = context.layers().layer('data');
     if (dataLayer && dataLayer.enabled() && dataLayer.hasData()) {
-      imageryUsed.push(dataLayer.getSrc());
+      dataUsed.push(dataLayer.getSrc());
     }
 
     const photoOverlayLayers = {
@@ -328,6 +349,7 @@ export function rendererBackground(context) {
     }
 
     context.history().imageryUsed(imageryUsed);
+    context.history().dataUsed(dataUsed);
     context.history().photoOverlaysUsed(photoOverlaysUsed);
   };
 
@@ -401,6 +423,14 @@ export function rendererBackground(context) {
     dispatch.call('change');
     background.updateImagery();
     return background;
+  };
+
+
+  // whether `name`, as recorded for `imagery_used`, is aerial or satellite imagery
+  background.isAerialImagery = (name) => {
+    if (!_imageryIndex) return false;
+    const source = _imageryIndex.backgrounds.find(d => d.imageryUsed() === name);
+    return !!source && recordAs(source) === 'aerial';
   };
 
 

@@ -6323,9 +6323,51 @@ textarea:focus:dir(rtl)::-webkit-resizer {
     color: #666;
 }
 
-.unsaved-edits-list li.deleted button {
+.unsaved-edits-list li.change-item {
+    display: flex;
+    align-items: center;
+}
+.unsaved-edits-list li .unsaved-edit-tick {
+    flex: none;
+    margin: 0 0 0 10px;
+}
+.unsaved-edits-list li button.unsaved-edit-go {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.unsaved-edits-list li.deleted button.unsaved-edit-go {
     cursor: default;
     opacity: 0.6;
+}
+.unsaved-edits-list li button.unsaved-edit-discard {
+    flex: none;
+    width: 32px;
+    padding: 5px 8px;
+    opacity: 0.6;
+}
+.unsaved-edits-list li button.unsaved-edit-discard:hover {
+    opacity: 1;
+}
+.unsaved-edits-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.unsaved-edits-tick-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 11px;
+    margin-right: auto;
+}
+.unsaved-edits-bar button[disabled] {
+    opacity: 0.4;
+    cursor: default;
 }
 .unsaved-edits-none {
     color: #666;
@@ -6376,5 +6418,34 @@ textarea:focus:dir(rtl)::-webkit-resizer {
 }
 .colour-by-heading {
     margin: 10px 0 4px;
+    color: #999;
+}
+
+.commit-sources h4 {
+    margin: 10px 0 4px;
+    font-weight: normal;
+    color: #999;
+}
+.commit-sources-hint {
+    color: #999;
+    margin-bottom: 6px;
+}
+.commit-sources .layer-list label {
+    display: flex;
+    align-items: center;
+}
+.commit-sources .layer-list label > span {
+    width: auto;
+}
+.commit-sources .commit-source-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.commit-sources .commit-source-count {
+    flex: none;
+    padding: 0 10px;
     color: #999;
 }

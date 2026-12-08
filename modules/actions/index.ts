@@ -13,6 +13,7 @@ export { actionDeleteMultiple } from './delete_multiple';
 export { actionDeleteNode } from './delete_node';
 export { actionDeleteRelation } from './delete_relation';
 export { actionDeleteWay } from './delete_way';
+export { actionDiscardChanges } from './discard_changes';
 export { actionDiscardTags } from './discard_tags';
 export { actionDisconnect } from './disconnect';
 export { actionExtract } from './extract';

@@ -10,6 +10,7 @@ import { services } from '../services';
 import { uiTooltip } from './tooltip';
 import { uiChangesetEditor } from './changeset_editor';
 import { uiSectionChanges } from './sections/changes';
+import { uiCommitSources, tagList } from './commit_sources';
 import { uiCommitWarnings } from './commit_warnings';
 import { uiSectionRawTagEditor } from './sections/raw_tag_editor';
 import { utilArrayGroupBy, utilRebind, utilUniqueDomId } from '../util';
@@ -38,6 +39,8 @@ export function uiCommit(context) {
     var dispatch = d3_dispatch('cancel');
     var _userDetails;
     var _imageryUsedEdited = false;
+    // the values added to `source` from the edits themselves, kept out of the source remembered for later uploads
+    var _autoSources = [];
     var _selection;
 
     var changesetEditor = uiChangesetEditor(context)
@@ -45,6 +48,8 @@ export function uiCommit(context) {
     var rawTagEditor = uiSectionRawTagEditor('changeset-tag-editor', context)
         .on('change', changeTags)
         .readOnlyTags(readOnlyTags);
+    var commitSources = uiCommitSources(context)
+        .on('change', changeSources);
     var commitChanges = uiSectionChanges(context);
     var commitWarnings = uiCommitWarnings(context);
 
@@ -123,6 +128,20 @@ export function uiCommit(context) {
             });
 
             tags.source = context.cleanTagValue(sources.filter(Boolean).join(';'));
+        }
+
+        // the datasets the edits were made from, and 'aerial imagery' if any was traced from it
+        var history = context.history();
+        _autoSources = history.dataUsed();
+        if (history.imageryUsed().some(function(name) { return context.background().isAerialImagery(name); })) {
+            _autoSources.push('aerial imagery');
+        }
+        if (_autoSources.length) {
+            var withAuto = tagList(tags.source);
+            _autoSources.forEach(function(value) {
+                if (withAuto.indexOf(value) === -1) withAuto.push(value);
+            });
+            tags.source = context.cleanTagValue(withAuto.join(';'));
         }
 
         context.changeset = new osmChangeset({ tags: tags });
@@ -249,6 +268,22 @@ export function uiCommit(context) {
         changesetSection
             .call(changesetEditor
                 .changesetID(context.changeset.id)
+                .tags(context.changeset.tags)
+            );
+
+
+        // Imagery and datasets used
+        var sourcesSection = body.selectAll('.commit-sources-wrap')
+            .data([0]);
+
+        sourcesSection = sourcesSection.enter()
+            .append('div')
+            .attr('class', 'commit-sources-wrap')
+            .merge(sourcesSection);
+
+        sourcesSection
+            .call(commitSources
+                .autoAerial(_autoSources.indexOf('aerial imagery') !== -1)
                 .tags(context.changeset.tags)
             );
 
@@ -491,13 +526,8 @@ export function uiCommit(context) {
                 prefs('commentDate', Date.now());
             }
         }
-        if (changed.hasOwnProperty('source')) {
-            if (changed.source === undefined) {
-                prefs('source', null);
-            } else if (!onInput) {
-                prefs('source', changed.source);
-                prefs('commentDate', Date.now());
-            }
+        if (changed.hasOwnProperty('source') && (changed.source === undefined || !onInput)) {
+            rememberSource(changed.source);
         }
         // no need to update `prefs` for `hashtags` here since it's done in `updateChangeset`
 
@@ -505,6 +535,33 @@ export function uiCommit(context) {
 
         if (_selection) {
             _selection.call(render);
+        }
+    }
+
+
+    // a source ticked or unticked in the list of imagery and datasets used
+    function changeSources(changed) {
+        if (changed.hasOwnProperty('imagery_used')) {
+            _imageryUsedEdited = true;
+        }
+        if (changed.hasOwnProperty('source')) {
+            rememberSource(changed.source);
+        }
+        updateChangeset(changed);
+        if (_selection) {
+            _selection.call(render);
+        }
+    }
+
+
+    // keeps the sources the user chose for the next upload, without those that came from these edits
+    function rememberSource(source) {
+        var chosen = tagList(source).filter(function(value) { return _autoSources.indexOf(value) === -1; });
+        if (chosen.length) {
+            prefs('source', chosen.join(';'));
+            prefs('commentDate', Date.now());
+        } else {
+            prefs('source', null);
         }
     }
 

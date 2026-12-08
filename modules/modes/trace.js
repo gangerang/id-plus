@@ -241,10 +241,10 @@ export function modeTrace(context) {
             }
 
             const history = context.history();
-            const used = history.currentImageryUsed();
-            history.imageryUsed(used.concat(SOURCE_LABEL));
+            const used = history.currentDataUsed();
+            history.dataUsed(used.concat(SOURCE_LABEL));
             context.perform(action, t('modes.trace.annotation'));
-            history.imageryUsed(used);
+            history.dataUsed(used);
 
             context.enter(modeSelect(context, [way.id]).newFeature(true));
         });

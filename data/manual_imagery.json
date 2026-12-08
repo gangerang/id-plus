@@ -163,6 +163,7 @@
     },
     {
         "id": "bushwalkingmaps-hillshade",
+        "recordedName": "Bushwalking Maps elevation",
         "name": "Hillshade",
         "type": "tms",
         "category": "elevation",
@@ -186,6 +187,7 @@
     },
     {
         "id": "bushwalkingmaps-contours",
+        "recordedName": "Bushwalking Maps elevation",
         "name": "Contours",
         "type": "tms",
         "category": "elevation",
@@ -209,6 +211,7 @@
     },
     {
         "id": "bushwalkingmaps-terrain",
+        "recordedName": "Bushwalking Maps elevation",
         "name": "Terrain",
         "type": "tms",
         "category": "elevation",
@@ -275,6 +278,7 @@
     },
     {
         "id": "strava-heatmap",
+        "recordAs": "imagery",
         "name": "Strava heatmap",
         "type": "tms",
         "category": "other",

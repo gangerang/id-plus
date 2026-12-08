@@ -645,6 +645,12 @@ en:
     modified: Modified
     deleted: Deleted
     created: Created
+    sources:
+      title: Imagery and data used
+      hint: "What was showing, or what Trace, Follow and Align drew from, while you made these edits. Untick anything you didn't actually use."
+      imagery: Imagery, in
+      data: Maps and datasets, in
+      count: "{count} of {edits} edits"
     outstanding_errors_message: "Please resolve all errors first. {count} remaining."
     comment_needed_message: Please add a changeset comment first.
     about_changeset_comments: About changeset comments
@@ -963,6 +969,19 @@ en:
   unsaved_edits:
     title: Unsaved Edits
     none: "No edits since the last upload."
+    tick_all: All
+    discard: Discard the changes to this feature
+    discard_ticked: "Discard ticked ({count})"
+    discard_all: Discard all
+    discard_all_confirm:
+      one: "Discard your changes to 1 feature? Undo brings them back."
+      other: "Discard your changes to all {count} features? Undo brings them back."
+    discarded:
+      one: Discarded the changes to a feature.
+      other: "Discarded the changes to {count} features."
+    discarded_flash:
+      one: "Discarded the changes to 1 feature. Undo brings them back."
+      other: "Discarded the changes to {count} features. Undo brings them back."
   visual_diff:
     highlight_edits:
       description: Highlight Changes
@@ -1103,6 +1122,12 @@ en:
       max_zoom: Max zoom
       attribution: Attribution
       attribution_placeholder: Optional, shown on the map
+      record_as: Record in uploads as
+      record_as_auto: Automatic
+      record_as_aerial: Aerial or satellite imagery
+      record_as_imagery: Other imagery, such as a heatmap
+      record_as_data: Map or dataset
+      record_as_hint: "Imagery goes in the changeset's imagery_used tag, maps and datasets in its source tag. Automatic counts raster tiles as imagery and vector tiles as a dataset."
     custom_data:
       tooltip: Edit custom data layer
       header: Custom Map Data Settings
@@ -1219,6 +1244,7 @@ en:
     dev: dev
   version:
     whats_new: "What's new in iD {version}"
+    based_on: "Based on iD {version}"
   tag_reference:
     description: Description
     on_wiki: "{tag} on wiki.osm.org"

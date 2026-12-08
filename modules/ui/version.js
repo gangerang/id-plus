@@ -31,8 +31,13 @@ export function uiVersion(context) {
         selection
             .append('a')
             .attr('target', '_blank')
-            .attr('href', 'https://github.com/openstreetmap/iD')
-            .text(currVersion);
+            .attr('href', 'https://github.com/gangerang/id-plus')
+            .text('iD+ ' + context.idPlusVersion)
+            .call(uiTooltip()
+                .title(() => t.append('version.based_on', { version: currVersion }))
+                .placement('top')
+                .scrollContainer(context.container().select('.main-footer-wrap'))
+            );
 
         // only show new version indicator to users that have used iD before
         if (isNewVersion && !isNewUser) {

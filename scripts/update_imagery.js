@@ -166,7 +166,7 @@ sources.features.forEach(feature => {
     im.terms_text = attribution.text;
   }
 
-  ['best', 'default', 'description', 'encrypted', 'icon', 'overlay', 'tileSize', 'mapStyle', 'demEncoding', 'dataMinZoom', 'dataMaxZoom'].forEach(prop => {
+  ['best', 'default', 'description', 'encrypted', 'icon', 'overlay', 'tileSize', 'mapStyle', 'demEncoding', 'dataMinZoom', 'dataMaxZoom', 'recordAs', 'recordedName'].forEach(prop => {
     if (source[prop]) {
       im[prop] = source[prop];
     }
