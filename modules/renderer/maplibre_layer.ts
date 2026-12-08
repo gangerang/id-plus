@@ -474,7 +474,7 @@ function updateMap(entry: Entry, transform: { k: number, x: number, y: number })
             .catch(err => console.error(err));
     }
 
-    const canvas = entry.map.getCanvasContainer().parentElement!;
+    const canvas = entry.map.getCanvas();
     if (canvas.clientWidth !== entry.size[0] || canvas.clientHeight !== entry.size[1]) {
         entry.map.resize();
     }
