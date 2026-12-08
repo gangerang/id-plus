@@ -40,6 +40,7 @@
     "dist:svg:pinhead": "svg-sprite --symbol --symbol-dest . --shape-id-generator \"pinhead-%s\" --symbol-sprite dist/img/pinhead-sprite.svg node_modules/@waysidemapping/pinhead/dist/icons/*.svg",
     "imagery": "node scripts/update_imagery.js",
     "lint": "eslint config scripts test/spec modules",
+    "release": "node scripts/release.js",
     "lint:fix": "eslint scripts test/spec modules --fix",
     "start": "run-s start:watch",
     "start:single-build": "run-p build:js start:server",
