@@ -2,6 +2,11 @@
 
 Changes in iD+ itself. For changes in the iD it builds on, see CHANGELOG.md.
 
+## 0.2.0 (2026-12-09), based on iD 2.43.0-dev
+
+- Add npm run release, which bumps the iD+ version, updates IDPLUS_CHANGELOG.md, tags and deploys
+- Stop the Locator Overlay turning on at every load
+
 ## 0.1.0 (2026-12-09), based on iD 2.43.0-dev
 
 The first release of iD+, everything added to iD so far.
