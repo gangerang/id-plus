@@ -746,6 +746,21 @@ export class coreHistory extends EventDispatcher<EventMap> {
         }
 
 
+        // takes the lock when the tab that held it closes; the edits that tab saved can then be restored here,
+        // unless this tab has edits of its own
+        takeLock() {
+            if (this._lock.locked() || !this._lock.lock()) return false;
+            this._hasUnresolvedRestorableChanges = !this.hasChanges() && !!prefs('has_saved_history');
+            return true;
+        }
+
+
+        // whether this tab holds the lock that lets it save its edits in the browser
+        locked() {
+            return this._lock.locked();
+        }
+
+
         unlock() {
            this._lock.unlock();
         }

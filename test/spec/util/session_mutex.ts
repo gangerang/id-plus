@@ -42,6 +42,27 @@ describe('iD.utilSessionMutex', function() {
             expect(a.locked()).toEqual(true);
         });
 
+        it('takes the lock back when its cookie lapsed and nobody claimed it', function() {
+            a = iD.utilSessionMutex('name');
+            a.lock();
+            document.cookie = 'name=; expires=Thu, 01 Jan 1970 00:00:00 GMT; sameSite=strict';
+            expect(a.locked()).toEqual(true);
+
+            b = iD.utilSessionMutex('name');
+            expect(b.lock()).toEqual(false);
+        });
+
+        it('returns false once another session claimed a lapsed lock', function() {
+            a = iD.utilSessionMutex('name');
+            a.lock();
+            document.cookie = 'name=; expires=Thu, 01 Jan 1970 00:00:00 GMT; sameSite=strict';
+
+            b = iD.utilSessionMutex('name');
+            expect(b.lock()).toEqual(true);
+            expect(a.locked()).toEqual(false);
+            expect(b.locked()).toEqual(true);
+        });
+
         it('returns false when unlocked', function() {
             a = iD.utilSessionMutex('name');
             a.lock();

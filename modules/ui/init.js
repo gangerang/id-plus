@@ -47,6 +47,7 @@ import { uiPaneHelp } from './panes/help';
 import { uiPaneIssues } from './panes/issues';
 import { uiPaneMapData } from './panes/map_data';
 import { uiPanePreferences } from './panes/preferences';
+import { uiEditSafety } from './edit_safety';
 import { utilIsDrawing } from '../util';
 
 export function uiInit(context) {
@@ -165,6 +166,9 @@ export function uiInit(context) {
         overMap = content
             .append('div')
             .attr('class', 'over-map');
+
+        content
+            .call(uiEditSafety(context));
 
         // HACK: Mobile Safari 14 likes to select anything selectable when long-
         // pressing, even if it's not targeted. This conflicts with long-pressing

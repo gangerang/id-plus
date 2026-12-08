@@ -6276,3 +6276,49 @@ textarea:focus:dir(rtl)::-webkit-resizer {
     height: 30px;
     padding: 2px;
 }
+
+.edit-safety-warning {
+    position: absolute;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    max-width: 640px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #c8102e;
+    color: #fff;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.edit-safety-warning.hide {
+    display: none;
+}
+.edit-safety-warning .edit-safety-action {
+    flex: none;
+    background: #fff;
+    color: #c8102e;
+    padding: 0 10px;
+    height: 28px;
+}
+.edit-backups-list li.edit-backup {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+}
+.edit-backups-list .edit-backup-label {
+    color: inherit;
+    cursor: default;
+}
+.edit-backups-list .edit-backup-restore {
+    flex: none;
+    padding: 0 10px;
+    height: 26px;
+}
+.edit-backups-hint,
+.edit-backups-empty {
+    color: #666;
+}

@@ -1082,6 +1082,26 @@ en:
       url:
         instructions: "Enter a data file URL, a vector PMTiles archive URL (ending in .pmtiles) or a vector tile URL template. Valid tokens are:\n   {zoom} or {z}, {x}, {y} for Z/X/Y tile scheme"
         placeholder: Enter a URL
+  edit_backups:
+    title: Backups of unsaved edits
+    description: "id-plus keeps a copy of each session's unsaved edits in this browser for a week, until they're uploaded. Load one to get its edits back."
+    item:
+      one: "{when}: 1 edit"
+      other: "{when}: {count} edits"
+    this_tab: "(this tab)"
+    other_tab: "(saved by another tab)"
+    restore: Load
+    refresh: Check again
+    none: No backups yet.
+    replace: "Replace the edits you have now with this backup?"
+    restored:
+      one: Loaded 1 edit from a backup.
+      other: "Loaded {count} edits from a backup."
+  edit_safety:
+    other_tab: "id-plus is open in another tab, so the edits in this one aren't being saved in this browser. Close the other tab and this one will take over. A backup is still kept: see Preferences."
+    restore_pending: "Unsaved edits from an earlier session are waiting. Until you restore or discard them, edits made here aren't saved in this browser."
+    choose: Restore or discard them
+    storage: "This browser refused to store your edits, so they won't survive a refresh. Upload them soon."
   preferences:
     title: Preferences
     description: Preferences
