@@ -88,6 +88,11 @@
             "text": "shortcuts.browsing.display_options.highlight_edits"
           },
           {
+            "modifiers": ["⇧"],
+            "shortcuts": ["map_data.highlight_edits.key"],
+            "text": "shortcuts.browsing.display_options.colour_by"
+          },
+          {
             "section": "help",
             "text": "shortcuts.browsing.help.title"
           },

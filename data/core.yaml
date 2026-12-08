@@ -932,6 +932,37 @@ en:
     map_features: Map Features
     autohidden: "These features have been automatically hidden because too many would be shown on the screen.  You can zoom in to edit them."
     osmhidden: "These features have been automatically hidden because the OpenStreetMap layer is hidden."
+  colour_by:
+    title: Colour features by
+    none:
+      description: Nothing
+      tooltip: Don't colour features by their edit history.
+    mine:
+      description: My features
+      tooltip: "Features you were the last to edit. Log in to use this."
+    age:
+      description: Age
+      tooltip: How long ago each feature was last edited.
+    recent:
+      description: Recent edits by others
+      tooltip: Features someone other than you edited recently.
+    editor:
+      description: Last editor
+      tooltip: A colour for each person, by who last edited the feature.
+    legend:
+      mine: Last edited by you
+      mine_logged_out: Log in to see your features
+      age:
+        one: Under a year
+        other: "Under {count} years"
+      age_older: "{count} years or more"
+      recent: "Edited by others in the last"
+      days: "{count} days"
+      editors_more: "and {count} more"
+      editors_none: No features in view
+  unsaved_edits:
+    title: Unsaved Edits
+    none: "No edits since the last upload."
   visual_diff:
     highlight_edits:
       description: Highlight Changes
@@ -2294,6 +2325,7 @@ en:
         osm_data: "Toggle OpenStreetMap data"
         minimap: "Toggle minimap"
         highlight_edits: "Highlight unsaved edits"
+        colour_by: "Turn colouring features by their edit history on or off"
       selecting:
         title: "Selecting features"
         select_one: "Select a single feature"

@@ -2,7 +2,7 @@ import { deepEqual } from 'fast-equals';
 import { bisector as d3_bisector } from 'd3-array';
 
 import { osmIdManager } from '../osm';
-import { svgPath, svgSegmentWay } from './helpers';
+import { svgEditColour, svgPath, svgSegmentWay } from './helpers';
 import { svgTagClasses } from './tag_classes';
 import { svgTagPattern } from './tag_pattern';
 
@@ -91,6 +91,7 @@ export function svgAreas(projection, context) {
         var path = svgPath(projection, graph, true);
         var areas = {};
         var base = context.history().base();
+        var editColour = svgEditColour(context);
 
         for (var i = 0; i < entities.length; i++) {
             var entity = entities[i];
@@ -180,6 +181,8 @@ export function svgAreas(projection, context) {
                     this.style.stroke = this.style.fill;
                 }
             })
+            .classed('edit-coloured', function(d) { return !!editColour(d); })
+            .style('--edit-colour', editColour)
             .classed('added', function(d) {
                 return !base.entities[d.id];
             })

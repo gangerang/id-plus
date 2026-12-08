@@ -6322,3 +6322,59 @@ textarea:focus:dir(rtl)::-webkit-resizer {
 .edit-backups-empty {
     color: #666;
 }
+
+.unsaved-edits-list li.deleted button {
+    cursor: default;
+    opacity: 0.6;
+}
+.unsaved-edits-none {
+    color: #666;
+}
+
+.edit-colour-legend {
+    position: absolute;
+    top: 72px;
+    left: 10px;
+    z-index: 50;
+    max-width: 260px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    font-size: 12px;
+    pointer-events: auto;
+}
+.edit-colour-legend.hide {
+    display: none;
+}
+.edit-colour-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 20px;
+}
+.edit-colour-swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+.edit-colour-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.edit-colour-count {
+    margin-left: auto;
+    padding-left: 8px;
+    opacity: 0.7;
+}
+.edit-colour-legend select.edit-colour-days {
+    height: 22px;
+    padding: 0 4px;
+    font-size: 12px;
+}
+.colour-by-heading {
+    margin: 10px 0 4px;
+    color: #999;
+}

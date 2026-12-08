@@ -1,10 +1,11 @@
 import { select as d3_select } from 'd3-selection';
 
 import { t } from '../../core/localizer';
+import { COLOUR_BY, type ColourBy } from '../../renderer/edit_colours';
 import { uiTooltip } from '../tooltip';
 import { uiSection } from '../section';
 
-export type MapStyle = 'wireframe' | 'area_fill' | 'highlight_edits';
+export type MapStyle = 'wireframe' | 'area_fill' | 'highlight_edits' | ColourBy;
 
 export function uiSectionMapStyleOptions(context: iD.Context) {
 
@@ -33,6 +34,24 @@ export function uiSectionMapStyleOptions(context: iD.Context) {
             .call(drawListItems, ['highlight_edits'], 'checkbox', 'visual_diff', toggleHighlightEdited, () =>
                 context.surface().classed('highlight-edited')
             );
+
+        selection.selectAll('.colour-by-heading')
+            .data([0])
+            .enter()
+            .append('p')
+            .attr('class', 'colour-by-heading')
+            .call(t.append('colour_by.title'));
+
+        const container3 = selection.selectAll<HTMLUListElement, any>('ul.layer-colour-by-list')
+            .data([0]);
+
+        container3.enter()
+            .append('ul')
+            .attr('class', 'layer-list layer-colour-by-list')
+            .merge(container3)
+            .call(drawListItems, COLOUR_BY, 'radio', 'colour_by', setColourBy, (d: string) =>
+                context.map().colourBy() === d
+            );
     }
 
     function drawListItems(
@@ -58,6 +77,7 @@ export function uiSectionMapStyleOptions(context: iD.Context) {
                 .keys((d: MapStyle) => {
                     let key = (d === 'wireframe' ? t('area_fill.wireframe.key') : null);
                     if (d === 'highlight_edits') key = t('map_data.highlight_edits.key');
+
                     return key ? [key] : null;
                 })
                 .placement('top')
@@ -96,6 +116,10 @@ export function uiSectionMapStyleOptions(context: iD.Context) {
     function toggleHighlightEdited(d3_event: Event) {
         d3_event.preventDefault();
         context.map().toggleHighlightEdited();
+    }
+
+    function setColourBy(ignored: Event, d: ColourBy) {
+        context.map().colourBy(d);
     }
 
     function setFill(ignored: Event, d: string) {

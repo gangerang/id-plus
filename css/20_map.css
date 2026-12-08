@@ -385,6 +385,27 @@ g.auxiliary path.preview {
     stroke-dasharray: 8, 4;
 }
 
+/* Colour features by their edit history (`colour-by-edits`): each coloured feature sets --edit-colour.
+   Drawn under the visual diffs */
+.colour-by-edits g.points g.node.vertex.edit-coloured > circle.shadow {
+    fill: var(--edit-colour);
+    fill-opacity: 0.7;
+}
+.colour-by-edits g.points g.node.point.edit-coloured > path.shadow {
+    stroke: var(--edit-colour);
+    stroke-opacity: 0.7;
+    stroke-width: 10;
+}
+.colour-by-edits path.line.shadow.edit-coloured,
+.colour-by-edits path.area.shadow.edit-coloured {
+    stroke: var(--edit-colour);
+    stroke-opacity: 0.55;
+}
+.colour-by-edits.fill-wireframe path.line.shadow.edit-coloured,
+.colour-by-edits.fill-wireframe path.area.shadow.edit-coloured {
+    stroke-width: 3;
+}
+
 /* Visual Diffs
 ------------------
 `highlight-edited` - visual diff activated

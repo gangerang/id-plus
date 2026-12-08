@@ -4,7 +4,7 @@ import { select as d3_select } from 'd3';
 
 import { geoScaleToZoom } from '../geo';
 import { osmIdManager } from '../osm';
-import { svgPointTransform } from './helpers';
+import { svgEditColour, svgPointTransform } from './helpers';
 import { svgTagClasses } from './tag_classes';
 import { presetManager } from '../presets';
 import { getRadiiInPixels } from '../core';
@@ -94,6 +94,7 @@ export function svgPoints(projection, context) {
         var wireframe = context.surface().classed('fill-wireframe');
         var zoom = geoScaleToZoom(projection.scale());
         var base = context.history().base();
+        var editColour = svgEditColour(context);
 
         // Points with a direction will render as vertices at higher zooms..
         function renderAsPoint(entity) {
@@ -151,6 +152,8 @@ export function svgPoints(projection, context) {
         groups = groups
             .merge(enter)
             .attr('transform', svgPointTransform(projection))
+            .classed('edit-coloured', function(d) { return !!editColour(d); })
+            .style('--edit-colour', editColour)
             .classed('added', function(d) {
                 return !base.entities[d.id]; // if it doesn't exist in the base graph, it's new
             })

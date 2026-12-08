@@ -2,7 +2,7 @@ import { deepEqual } from 'fast-equals';
 import { range as d3_range } from 'd3-array';
 
 import {
-    svgMarkerSegments, svgPath, svgRelationMemberTags, svgSegmentWay
+    svgMarkerSegments, svgEditColour, svgPath, svgRelationMemberTags, svgSegmentWay
 } from './helpers';
 import { svgTagClasses } from './tag_classes';
 
@@ -113,6 +113,7 @@ export function svgLines(projection, context) {
 
     function drawLines(selection, graph, entities, filter) {
         var base = context.history().base();
+        var editColour = svgEditColour(context);
 
         function waystack(a, b) {
             var selected = context.selectedIDs();
@@ -182,6 +183,8 @@ export function svgLines(projection, context) {
                 })
                 .call(svgTagClasses())
                 .merge(lines)
+                .classed('edit-coloured', function(d) { return !!editColour(d); })
+                .style('--edit-colour', editColour)
                 .sort(waystack)
                 .attr('d', getPath)
                 .call(svgTagClasses().tags(svgRelationMemberTags(graph)));

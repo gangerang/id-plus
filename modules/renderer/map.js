@@ -7,6 +7,7 @@ import { select as d3_select } from 'd3-selection';
 import { zoom as d3_zoom, zoomIdentity as d3_zoomIdentity } from 'd3-zoom';
 
 import { prefs } from '../core/preferences';
+import { COLOUR_BY, editColour, editorColours, editorCounts } from './edit_colours';
 import { geoExtent, geoRawMercator, geoScaleToZoom, geoZoomToScale } from '../geo';
 import { modeBrowse } from '../modes/browse';
 import { svgAreas, svgLabels, svgLayers, svgLines, svgMidpoints, svgPoints, svgVertices } from '../svg';
@@ -169,6 +170,23 @@ export function rendererMap(context) {
             .call(drawLayers)
             .selectAll('.surface');
         surface = map.surface;
+
+        // loading data adds to the base graph in place
+        context.history().on('merge.colour-by', function() {
+            _editorsCache.graph = null;
+        });
+        _recentDays = Number(prefs('colour-by-recent-days')) || _recentDays;
+        var savedColourBy = prefs('colour-by');
+        if (savedColourBy && COLOUR_BY.indexOf(savedColourBy) !== -1) {
+            _colourBy = savedColourBy;
+            _lastColourBy = savedColourBy;
+            surface.classed('colour-by-edits', true);
+            var connection = context.connection();
+            if (connection) {
+                connection.on('change.colour-by', loadMyUID);
+                loadMyUID();
+            }
+        }
 
         surface
             .call(drawLabels.observe)
@@ -1084,6 +1102,93 @@ export function rendererMap(context) {
         if (!arguments.length) return _minzoom;
         _minzoom = val;
         return map;
+    };
+
+
+    var _myUID = null;
+    var _colourBy = 'none';
+    var _lastColourBy = 'mine';
+    var _recentDays = 30;
+
+    function loadMyUID() {
+        var osm = context.connection();
+        if (!osm || !osm.authenticated()) {
+            _myUID = null;
+            if (_colourBy !== 'none') immediateRedraw();
+            return;
+        }
+        osm.userDetails(function(err, user) {
+            _myUID = (!err && user) ? user.id : null;
+            if (_colourBy !== 'none') immediateRedraw();
+        });
+    }
+
+    // how features are coloured by their edit history: 'none', 'mine', 'age', 'recent' or 'editor'
+    map.colourBy = function(val) {
+        if (!arguments.length) return _colourBy;
+        if (COLOUR_BY.indexOf(val) === -1) val = 'none';
+        _colourBy = val;
+        if (val !== 'none') _lastColourBy = val;
+        prefs('colour-by', val === 'none' ? null : val);
+        surface.classed('colour-by-edits', val !== 'none');
+        var osm = context.connection();
+        if (val !== 'none' && osm) {
+            osm.on('change.colour-by', loadMyUID);
+            loadMyUID();
+        }
+        immediateRedraw();
+        dispatch.call('changeHighlighting', this);
+        return map;
+    };
+
+    map.toggleColourBy = function() {
+        return map.colourBy(_colourBy === 'none' ? _lastColourBy : 'none');
+    };
+
+    // for 'recent': how many days back an edit by someone else counts as recent
+    map.recentDays = function(val) {
+        if (!arguments.length) return _recentDays;
+        _recentDays = val;
+        prefs('colour-by-recent-days', String(val));
+        immediateRedraw();
+        dispatch.call('changeHighlighting', this);
+        return map;
+    };
+
+    map.myUID = function() {
+        return _myUID;
+    };
+
+    var _editorsCache = { graph: null, extent: '', counts: [] };
+
+    // the editors of the features drawn in view that keep the version iD loaded, most features first
+    map.editorsInView = function() {
+        if (!map.editableDataEnabled()) return [];
+        var graph = context.graph();
+        var extent = map.extent();
+        var key = extent.toParam();
+        if (_editorsCache.graph === graph && _editorsCache.extent === key) return _editorsCache.counts;
+        var base = context.history().base().entities;
+        var entities = context.history().intersects(extent).filter(function(entity) {
+            return base[entity.id] === entity &&
+                (entity.type !== 'node' || entity.hasInterestingTags() || graph.parentWays(entity).length === 0);
+        });
+        _editorsCache = { graph: graph, extent: key, counts: editorCounts(entities) };
+        return _editorsCache.counts;
+    };
+
+    // the colour for an entity under the current colouring, or null; unsaved changes aren't coloured
+    map.editColour = function() {
+        if (_colourBy === 'none') return null;
+        var colourBy = _colourBy;
+        var base = context.history().base().entities;
+        var options = {
+            myUID: _myUID, now: Date.now(), recentDays: _recentDays,
+            editors: colourBy === 'editor' ? editorColours(map.editorsInView()) : undefined
+        };
+        return function(d) {
+            return base[d.id] === d ? editColour(colourBy, d, options) : null;
+        };
     };
 
 

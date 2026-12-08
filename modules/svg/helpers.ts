@@ -325,3 +325,9 @@ function paddedClipExtent(projection: Projection, isArea = false) {
     ];
     return d3_geoIdentity().clipExtent(paddedExtent).stream;
 }
+
+
+// the colour for an entity under the map's "Colour features by" setting, or null
+export function svgEditColour(context: { map(): { editColour?(): ((d: unknown) => string | null) | null } }) {
+    return context.map().editColour?.() || (() => null);
+}

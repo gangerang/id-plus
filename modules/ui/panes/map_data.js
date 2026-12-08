@@ -6,6 +6,7 @@ import { uiSectionDataZoom } from '../sections/data_zoom';
 import { uiSectionMapFeatures } from '../sections/map_features';
 import { uiSectionMapStyleOptions } from '../sections/map_style_options';
 import { uiSectionPhotoOverlays } from '../sections/photo_overlays';
+import { uiSectionUnsavedEdits } from '../sections/unsaved_edits';
 
 export function uiPaneMapData(context) {
 
@@ -19,6 +20,7 @@ export function uiPaneMapData(context) {
             uiSectionDataZoom(context),
             uiSectionPhotoOverlays(context),
             uiSectionMapStyleOptions(context),
+            uiSectionUnsavedEdits(context),
             uiSectionMapFeatures(context)
         ]);
 

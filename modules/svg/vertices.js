@@ -4,7 +4,7 @@ import { select as d3_select } from 'd3-selection';
 import { presetManager } from '../presets';
 import { geoScaleToZoom } from '../geo';
 import { osmIdManager } from '../osm';
-import { svgPassiveVertex, svgPointTransform } from './helpers';
+import { svgEditColour, svgPassiveVertex, svgPointTransform } from './helpers';
 import { getRadiiInPixels } from '../core';
 import { svgTagClasses } from './tag_classes';
 
@@ -39,6 +39,7 @@ export function svgVertices(projection, context) {
 
 
     function draw(selection, graph, vertices, sets, filter) {
+        var editColour = svgEditColour(context);
         sets = sets || { selected: {}, important: {}, hovered: {} };
 
         var icons = {};
@@ -129,6 +130,8 @@ export function svgVertices(projection, context) {
             .classed('sibling', function(d) { return d.id in sets.selected; })
             .classed('shared', function(d) { return graph.isShared(d); })
             .classed('endpoint', function(d) { return d.isEndpoint(graph); })
+            .classed('edit-coloured', function(d) { return !!editColour(d); })
+            .style('--edit-colour', editColour)
             .classed('added', function(d) {
                 return !base.entities[d.id]; // if it doesn't exist in the base graph, it's new
             })

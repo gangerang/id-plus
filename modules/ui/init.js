@@ -47,6 +47,7 @@ import { uiPaneHelp } from './panes/help';
 import { uiPaneIssues } from './panes/issues';
 import { uiPaneMapData } from './panes/map_data';
 import { uiPanePreferences } from './panes/preferences';
+import { uiEditColourLegend } from './edit_colour_legend';
 import { uiEditSafety } from './edit_safety';
 import { utilIsDrawing } from '../util';
 
@@ -187,6 +188,9 @@ export function uiInit(context) {
             .append('div')
             .attr('class', 'spinner')
             .call(uiSpinner(context));
+
+        overMap
+            .call(uiEditColourLegend(context));
 
         // Map controls
         var controlsWrap = overMap
@@ -429,6 +433,10 @@ export function uiInit(context) {
             .on(t('map_data.highlight_edits.key'), function toggleHighlightEdited(d3_event) {
                 d3_event.preventDefault();
                 context.map().toggleHighlightEdited();
+            })
+            .on(uiCmd('⇧' + t('map_data.highlight_edits.key')), function toggleColourBy(d3_event) {
+                d3_event.preventDefault();
+                context.map().toggleColourBy();
             });
 
         context
