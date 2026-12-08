@@ -5,6 +5,8 @@ Unreleased into the new version's section.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-09), based on iD 2.43.0-dev
+
 - What's new: click the iD+ version in the footer to see this list, and a gift icon there marks an update you haven't seen
 
 ## 0.2.0 (2026-12-09), based on iD 2.43.0-dev
