@@ -143927,7 +143927,6 @@
     "overzoom": false,
     "terms_url": "https://www.mapbox.com/about/maps",
     "terms_text": "Terms & Feedback",
-    "default": true,
     "description": "Shows major features to help orient you.",
     "encrypted": true,
     "overlay": true

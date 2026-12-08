@@ -28,7 +28,6 @@
         "type": "tms",
         "category": "osmbasedmap",
         "overlay": true,
-        "default": true,
         "attribution": {
             "url": "https://www.mapbox.com/about/maps",
             "text": "Terms & Feedback",
