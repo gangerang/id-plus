@@ -71,6 +71,8 @@ interface LoadedData {
 
 export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
     version: string;
+    /** this fork's own version; `version` stays the iD version it builds on */
+    idPlusVersion: string;
     privacyVersion: string;
     initialHashParams: HashParams;
     changeset: osmChangeset | null;
@@ -184,6 +186,7 @@ export function coreContext(this: object): coreContext {
   let _deferred = new Set<number>();
 
   context.version = packageJSON.version;
+  context.idPlusVersion = packageJSON.idPlusVersion;
   context.privacyVersion = '20201202';
 
   // iD will alter the hash so cache the parameters intended to setup the session
