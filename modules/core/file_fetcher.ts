@@ -32,6 +32,7 @@ import packageJSON from '../../package.json';
 
 interface Definitions {
   address_formats: AddressFormatsJSON;
+  idplus_changelog: { markdown: string };
   imagery: unknown;
   intro_graph: Record<EntityId, OsmEntity>;
   languages: LanguagesJSON;
@@ -95,6 +96,7 @@ export function coreFileFetcher() {
   let _inflight: Record<string, Promise<any>> = {};
   let _fileMap: FileMap = {
     'address_formats': 'data/address_formats.min.json',
+    'idplus_changelog': 'data/idplus_changelog.min.json',
     'imagery': 'data/imagery.min.json',
     'intro_graph': 'data/intro_graph.min.json',
     'languages': 'data/languages.min.json',

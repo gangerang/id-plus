@@ -1,10 +1,10 @@
-// Releases a new version of iD+: bumps idPlusVersion in package.json, adds the changes since the last release to
-// IDPLUS_CHANGELOG.md, commits and tags them, and pushes dev and main, which deploys.
+// Releases a new version of iD+: bumps idPlusVersion in package.json, turns the Unreleased section of
+// IDPLUS_CHANGELOG.md into the new version's, commits and tags them, and pushes dev and main, which deploys.
 //
 //   npm run release -- <major|minor|patch> [--dry-run] [--skip-checks]
 //
-// The changes listed are this fork's own commits since the last idplus-v* tag; commits merged in from upstream iD
-// are summed up as the iD version the release is based on.
+// The notes are the ones written under Unreleased; the commits since the last release are only listed, to check
+// nothing is missing from them.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
@@ -12,7 +12,7 @@ const PACKAGE = 'package.json';
 const CHANGELOG = 'IDPLUS_CHANGELOG.md';
 const TAG_PREFIX = 'idplus-v';
 const BRANCH = 'dev';
-const CHANGELOG_HEADER = '# iD+ changelog\n\nChanges in iD+ itself. For changes in the iD it builds on, see CHANGELOG.md.\n';
+const UNRELEASED = '## Unreleased';
 
 const args = process.argv.slice(2);
 const level = args.find(arg => !arg.startsWith('--'));
@@ -60,7 +60,7 @@ try {
 
 const lastTag = git('tag', '--list', `${TAG_PREFIX}*`, '--sort=-v:refname').split('\n')[0] || null;
 const range = lastTag ? [`${lastTag}..HEAD`] : ['HEAD'];
-const changes = git('log', '--no-merges', '--reverse', '--format=%s', ...range, '--not', '--remotes=upstream')
+const commits = git('log', '--no-merges', '--reverse', '--format=%s', ...range, '--not', '--remotes=upstream')
   .split('\n')
   .filter(Boolean);
 
@@ -70,18 +70,27 @@ const current = pkg.idPlusVersion;
 if (!/^\d+\.\d+\.\d+$/.test(current || '')) fail(`idPlusVersion in ${PACKAGE} isn't a version: ${current}`);
 const next = bump(current, level);
 
+const log = fs.readFileSync(CHANGELOG, 'utf8');
+const start = log.indexOf(`\n${UNRELEASED}\n`);
+if (start === -1) fail(`${CHANGELOG} has no "${UNRELEASED}" section`);
+const bodyStart = start + UNRELEASED.length + 2;
+const nextSection = log.indexOf('\n## ', bodyStart);
+const bodyEnd = nextSection === -1 ? log.length : nextSection;
+let notes = log.slice(bodyStart, bodyEnd).trim();
+
 // a change in the iD version since the last release is worth a line of its own
 const lastIdVersion = lastTag ? JSON.parse(git('show', `${lastTag}:${PACKAGE}`)).version : null;
 if (lastIdVersion && lastIdVersion !== pkg.version) {
-  changes.push(`Update iD from ${lastIdVersion} to ${pkg.version}`);
+  notes += `${notes ? '\n' : ''}- Update iD from ${lastIdVersion} to ${pkg.version}`;
 }
-if (!changes.length) fail(`nothing has changed since ${lastTag}`);
+if (!notes) fail(`write what changed under "${UNRELEASED}" in ${CHANGELOG} first`);
 
 const now = new Date();
 const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-const section = `## ${next} (${date}), based on iD ${pkg.version}\n\n` + changes.map(change => `- ${change}`).join('\n') + '\n';
+const heading = `## ${next} (${date}), based on iD ${pkg.version}`;
 
-console.info(`iD+ ${current} -> ${next}${lastTag ? `, changes since ${lastTag}` : ''}:\n\n${section}`);
+console.info(`iD+ ${current} -> ${next}\n\n${heading}\n\n${notes}\n`);
+console.info(`Commits since ${lastTag || 'the start'}, to check against the notes:\n${commits.map(c => `  ${c}`).join('\n')}\n`);
 
 if (!skipChecks) {
   run('npx', ['eslint', 'config', 'scripts', 'test/spec', 'modules']);
@@ -91,15 +100,14 @@ if (!skipChecks) {
 
 if (!dryRun) {
   fs.writeFileSync(PACKAGE, pkgText.replace(/("idPlusVersion":\s*")[^"]*(")/, `$1${next}$2`));
-  const log = fs.existsSync(CHANGELOG) ? fs.readFileSync(CHANGELOG, 'utf8') : CHANGELOG_HEADER;
-  const body = log.startsWith(CHANGELOG_HEADER) ? log.slice(CHANGELOG_HEADER.length).replace(/^\n+/, '') : log;
-  fs.writeFileSync(CHANGELOG, `${CHANGELOG_HEADER}\n${section}\n${body}`);
+  // a fresh, empty Unreleased section above the new version's
+  fs.writeFileSync(CHANGELOG, log.slice(0, start) + `\n${UNRELEASED}\n\n${heading}\n\n${notes}\n` + log.slice(bodyEnd));
 }
 
 const tag = TAG_PREFIX + next;
 run('git', ['add', PACKAGE, CHANGELOG]);
 run('git', ['commit', '--quiet', '-m', `Release iD+ ${next}`]);
-run('git', ['tag', '--annotate', tag, '--message', `iD+ ${next}\n\n${changes.map(change => `- ${change}`).join('\n')}`]);
+run('git', ['tag', '--annotate', tag, '--message', `iD+ ${next}\n\n${notes}`]);
 // every release tag, so any made before this script pushed tags go up too
 run('git', ['push', '--quiet', 'origin', BRANCH, `${BRANCH}:main`, `refs/tags/${TAG_PREFIX}*:refs/tags/${TAG_PREFIX}*`]);
 try {

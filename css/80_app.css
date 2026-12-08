@@ -6449,3 +6449,26 @@ textarea:focus:dir(rtl)::-webkit-resizer {
     padding: 0 10px;
     color: #999;
 }
+
+.modal-whats-new .whats-new-log h2 {
+    font-size: 16px;
+    margin: 16px 0 8px;
+}
+.modal-whats-new .whats-new-log h2:first-child {
+    margin-top: 0;
+}
+.modal-whats-new .whats-new-log h3 {
+    font-size: 13px;
+    margin: 10px 0 4px;
+}
+.modal-whats-new .whats-new-log ul {
+    padding-left: 20px;
+}
+.modal-whats-new .whats-new-log li {
+    list-style: disc;
+    margin-bottom: 4px;
+}
+.version .idplus-version,
+.version .badge {
+    cursor: pointer;
+}

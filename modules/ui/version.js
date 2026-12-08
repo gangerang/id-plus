@@ -2,6 +2,7 @@ import { prefs } from '../core/preferences';
 import { t } from '../core/localizer';
 import { svgIcon } from '../svg/icon';
 import { uiTooltip } from './tooltip';
+import { uiWhatsNew } from './whats_new';
 
 
 // these are module variables so they are preserved through a ui.restart()
@@ -13,42 +14,49 @@ var isNewUser = false;
 export function uiVersion(context) {
 
     var currVersion = context.version;
-    var matchedVersion = currVersion.match(/\d+\.\d+\.\d+.*/);
+    var plusVersion = context.idPlusVersion;
 
-    if (sawVersion === null && matchedVersion !== null) {
-        if (prefs('sawVersion')) {
-            isNewUser = false;
-            isNewVersion = prefs('sawVersion') !== currVersion && currVersion.indexOf('-') === -1;
-        } else {
-            isNewUser = true;
-            isNewVersion = true;
-        }
-        prefs('sawVersion', currVersion);
-        sawVersion = currVersion;
+    if (sawVersion === null) {
+        var seen = prefs('sawIdPlusVersion');
+        isNewUser = !seen;
+        isNewVersion = !!seen && seen !== plusVersion;
+        prefs('sawIdPlusVersion', plusVersion);
+        sawVersion = plusVersion;
     }
+
+    var showWhatsNew = uiWhatsNew(context);
 
     return function(selection) {
         selection
             .append('a')
-            .attr('target', '_blank')
-            .attr('href', 'https://github.com/gangerang/id-plus')
-            .text('iD+ ' + context.idPlusVersion)
+            .attr('role', 'button')
+            .attr('tabindex', 0)
+            .attr('class', 'idplus-version')
+            .text('iD+ ' + plusVersion)
+            .on('click', function(d3_event) {
+                d3_event.preventDefault();
+                showWhatsNew();
+            })
             .call(uiTooltip()
-                .title(() => t.append('version.based_on', { version: currVersion }))
+                .title(() => t.append('version.idplus_tooltip', { version: currVersion }))
                 .placement('top')
                 .scrollContainer(context.container().select('.main-footer-wrap'))
             );
 
-        // only show new version indicator to users that have used iD before
+        // only show new version indicator to users that have used iD+ before
         if (isNewVersion && !isNewUser) {
             selection
                 .append('a')
                 .attr('class', 'badge')
-                .attr('target', '_blank')
-                .attr('href', `https://github.com/openstreetmap/iD/releases/tag/v${currVersion}`)
+                .attr('role', 'button')
+            .attr('tabindex', 0)
+                .on('click', function(d3_event) {
+                    d3_event.preventDefault();
+                    showWhatsNew();
+                })
                 .call(svgIcon('#maki-gift'))
                 .call(uiTooltip()
-                    .title(() => t.append('version.whats_new', { version: currVersion }))
+                    .title(() => t.append('version.idplus_whats_new', { version: plusVersion }))
                     .placement('top')
                     .scrollContainer(context.container().select('.main-footer-wrap'))
                 );

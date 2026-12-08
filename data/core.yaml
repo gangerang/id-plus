@@ -1245,6 +1245,11 @@ en:
   version:
     whats_new: "What's new in iD {version}"
     based_on: "Based on iD {version}"
+    idplus_whats_new: "What's new in iD+ {version}"
+    idplus_tooltip: "Based on iD {version}. Click to see what's new in iD+."
+  whats_new:
+    title: "What's new in iD+"
+    unavailable: "The list of changes couldn't be loaded."
   tag_reference:
     description: Description
     on_wiki: "{tag} on wiki.osm.org"

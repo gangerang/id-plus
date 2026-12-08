@@ -1,23 +1,29 @@
 # iD+ changelog
 
-Changes in iD+ itself. For changes in the iD it builds on, see CHANGELOG.md.
+Changes in iD+ itself. Add a line under Unreleased when a change people will notice is finished; `npm run release` turns
+Unreleased into the new version's section.
+
+## Unreleased
+
+- What's new: click the iD+ version in the footer to see this list, and a gift icon there marks an update you haven't seen
 
 ## 0.2.0 (2026-12-09), based on iD 2.43.0-dev
 
-- Add npm run release, which bumps the iD+ version, updates IDPLUS_CHANGELOG.md, tags and deploys
-- Stop the Locator Overlay turning on at every load
+- The Locator Overlay no longer turns on at every load
 
 ## 0.1.0 (2026-12-09), based on iD 2.43.0-dev
 
 The first release of iD+, everything added to iD so far.
 
-Tracing waterways
+### Tracing waterways
+
 - Trace streams from the Bushwalkers Topo into OSM, and align existing ones to it
 - Follow mode (key 5): draw a waterway by following the cursor along a topo stream or the valley floor, extending or realigning a waterway it starts on
 - Smooth traced streams to the accuracy of the topo mapping, with about half the nodes
 - Split topo headwaters that the tiles merge through the start of the stream they form
 
-Backgrounds and overlays
+### Backgrounds and overlays
+
 - Draw raster imagery, PMTiles, vector tiles, style.json maps and terrain with MapLibre GL
 - Bushwalkers Topo basemap and lines-and-labels overlay, hillshade, contours and terrain
 - DCS NSW Imagery (new) and a fast DCS NSW Topographic Map
@@ -26,7 +32,8 @@ Backgrounds and overlays
 - Saved custom backgrounds and overlays, including vector PMTiles drawn in a chosen colour
 - Keep loaded tiles visible while new ones load, and keep the basemap lined up when the map area resizes
 
-Editing
+### Editing
+
 - Colour features by my edits, age, recent edits by others or last editor, with a legend
 - List unsaved edits in the Map Data pane, and discard the changes to some or all of them
 - Rolling backups of unsaved edits, with a warning when a tab's edits aren't being saved
@@ -34,6 +41,7 @@ Editing
 - Track access, grade and bridge styling
 - Toggle OpenStreetMap data with Shift+O
 
-Uploading
+### Uploading
+
 - List the imagery and datasets used on the upload screen, with datasets recorded in `source` and imagery in `imagery_used`
 - Uploads are tagged `created_by=iD+ <version> (iD <version>)`

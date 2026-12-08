@@ -77,6 +77,7 @@ async function buildData() {
 
   let territoryLanguages = generateTerritoryLanguages();
   fs.writeFileSync('dist/data/territory_languages.min.json', JSON.stringify(territoryLanguages) );
+  fs.writeFileSync('dist/data/idplus_changelog.min.json', JSON.stringify({ markdown: fs.readFileSync('IDPLUS_CHANGELOG.md', 'utf8') }));
 
   await writeEnJson();
 
