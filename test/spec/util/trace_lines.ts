@@ -1,6 +1,7 @@
 import {
     utilClipLine, utilDensifyLine, utilFollowLines, utilLineLength, utilMeasureOnLine, utilNearestOnLine,
-    utilSimplifyLine, utilSliceLine, utilSmoothLine, utilSplitLines, utilStitchLines, utilTidyLine, utilUncoveredRun, type Pt
+    utilSimplifyLine, utilSliceLine, utilSmoothLine, utilSplitLines, utilStitchLines, utilTidyLine, utilTrimBeside, utilUncoveredRun,
+    type Pt
 } from '../../../modules/util/trace_lines';
 import { traceStreamTags } from '../../../modules/renderer/trace_topo';
 
@@ -207,5 +208,29 @@ describe('traceStreamTags', () => {
             .toEqual({ waterway: 'river', name: 'Coxs River' });
         expect(traceStreamTags({ kind: 'stream', perennial: false })).toEqual({ waterway: 'stream' });
         expect(traceStreamTags({ kind: 'canal' })).toEqual({ waterway: 'canal' });
+    });
+});
+
+
+describe('utilTrimBeside', () => {
+    // about 0.00001° is a metre here
+    const m = (x: number, y: number): Pt => [x / 100000, y / 100000];
+    // a creek running east along y = 0
+    const creek = [m(0, 0), m(300, 0)];
+
+    it('ends a stream where it comes alongside the one it joins', () => {
+        // comes down from the north, runs 5 m beside the creek for 100 m, then meets it
+        const stream = [m(0, 100), m(50, 5), m(150, 5), m(160, 0)];
+        const out = utilTrimBeside(stream, creek, 15, 30);
+        const end = out[out.length - 1];
+        expect(end[1]).toBeCloseTo(0, 9);
+        // it comes within 15 m at about x = 45, and meets the creek about 15 m on
+        expect(end[0] * 100000).toBeGreaterThan(55);
+        expect(end[0] * 100000).toBeLessThan(65);
+    });
+
+    it('leaves a stream that meets at an angle alone', () => {
+        const stream = [m(0, 100), m(100, 0)];
+        expect(utilTrimBeside(stream, creek, 15, 30)).toBe(stream);
     });
 });

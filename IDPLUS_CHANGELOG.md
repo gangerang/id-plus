@@ -5,6 +5,9 @@ Unreleased into the new version's section.
 
 ## Unreleased
 
+- Trace stays on after adding a stream, without opening the sidebar, until you press 4 or Esc or click its button
+- Trace ends a stream where it comes alongside the one it joins, instead of running beside it to where the topo lines finally meet
+
 ## 0.4.0 (2026-12-13), based on iD 2.43.0-dev
 
 - Align to topo (K) works on tracks and paths too, moving them onto the NSW track in the Bushwalkers Topo

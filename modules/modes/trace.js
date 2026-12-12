@@ -9,10 +9,9 @@ import { services } from '../services';
 import { traceElevationSource, traceRunsUphill } from '../renderer/trace_elevation';
 import { traceStreamTags, traceTopoSource } from '../renderer/trace_topo';
 import {
-    utilDensifyLine, utilLineLength, utilNearestOnLine, utilTidyLine, utilUncoveredRun
+    utilDensifyLine, utilLineLength, utilNearestOnLine, utilTidyLine, utilTrimBeside, utilUncoveredRun
 } from '../util/trace_lines';
 import { modeBrowse } from './browse';
-import { modeSelect } from './select';
 
 const SOURCE_LABEL = 'NSW Spatial Services Hydro Line';
 const PICK_PX = 12;
@@ -24,6 +23,10 @@ const TOUCH_M = 2;
 const SNAP_NODE_M = 3;
 const STEP_M = 5;
 const MIN_LENGTH_M = 15;
+// where a topo stream runs alongside the one it joins for at least BESIDE_LENGTH_M, within BESIDE_M of it, it's taken
+// to meet it where they come together
+const BESIDE_M = 15;
+const BESIDE_LENGTH_M = 30;
 
 function screenDistance(p, a, b) {
     const dx = b[0] - a[0];
@@ -187,10 +190,23 @@ export function modeTrace(context) {
     }
 
 
+    // the line, with each end that meets another topo line cut back to where they come together
+    function trimmed(line) {
+        let coords = line.coords;
+        for (let end = 0; end < 2; end++) {
+            const tip = coords[coords.length - 1];
+            const other = _lines.find(o => o !== line && utilNearestOnLine(o.coords, tip)?.distance < TOUCH_M);
+            if (other) coords = utilTrimBeside(coords, other.coords, BESIDE_M, BESIDE_LENGTH_M);
+            coords = coords.slice().reverse();
+        }
+        return coords;
+    }
+
+
     function add(line, loc) {
         const graph = context.graph();
         const osm = services.osm;
-        const coords = utilDensifyLine(line.coords, STEP_M);
+        const coords = utilDensifyLine(trimmed(line), STEP_M);
         const ways = waterways(graph, coords, NAMED_COVERED_M);
         const name = line.props.name;
         const cover = coords.map(c => nearestWaterway(ways, c, COVERED_M, name));
@@ -199,12 +215,7 @@ export function modeTrace(context) {
         const near = utilNearestOnLine(coords, loc);
         const at = near.t < 0.5 ? near.index : near.index + 1;
         if (blocked[at]) {
-            if (cover[at]) {
-                flash('already');
-                context.enter(modeSelect(context, [cover[at].w.way.id]));
-            } else {
-                flash('not_loaded');
-            }
+            flash(cover[at] ? 'already' : 'not_loaded');
             return;
         }
 
@@ -245,8 +256,7 @@ export function modeTrace(context) {
             history.dataUsed(used.concat(SOURCE_LABEL));
             context.perform(action, t('modes.trace.annotation'));
             history.dataUsed(used);
-
-            context.enter(modeSelect(context, [way.id]).newFeature(true));
+            context.validator().validate();
         });
     }
 

@@ -60,10 +60,10 @@ en:
       connected_to_hidden: This can't be edited because it is connected to a hidden feature.
     trace:
       title: Trace
-      description: "Click a stream on the Bushwalkers Topo to add it to OpenStreetMap, joined to the waterways already there."
+      description: "Click streams on the Bushwalkers Topo to add them to OpenStreetMap, joined to the waterways already there. Trace stays on until you press 4 or Esc, or click its button again."
       annotation: Traced a stream from the Bushwalkers Topo.
       none: "No stream on the topo here. Hover until one lights up, then click."
-      already: "That stretch is already in OpenStreetMap. Press K, or right-click it, to align it to the topo."
+      already: "That stretch is already in OpenStreetMap. Select it and press K to align it to the topo."
       not_loaded: "OpenStreetMap data hasn't loaded here yet. Zoom in or wait for it."
       too_short: Nothing long enough to add here.
     follow:

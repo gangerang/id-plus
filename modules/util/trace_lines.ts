@@ -204,6 +204,23 @@ export function utilUncoveredRun(covered: boolean[], at: number): { start: numbe
 }
 
 
+// `line` with the end that runs beside `other` before meeting it cut back to where it first comes within `within`
+// metres, and joined to `other` from there at about 45°. Unchanged when that stretch is shorter than `minLength`, as
+// where two streams meet at an angle.
+export function utilTrimBeside(line: Pt[], other: Pt[], within: number, minLength: number): Pt[] {
+    const dense = utilDensifyLine(line, 2);
+    const near = (p: Pt) => utilNearestOnLine(other, p)?.distance ?? Infinity;
+    let i = dense.length - 1;
+    while (i > 0 && near(dense[i - 1]) < within) i--;
+    if (i === 0 || utilLineLength(dense.slice(i)) < minLength) return line;
+    const from = utilMeasureOnLine(other, dense[i])!;
+    const tip = utilMeasureOnLine(other, dense[dense.length - 1])!.measure;
+    const ahead = Math.min(near(dense[i]), Math.abs(tip - from.measure));
+    const at = from.measure + Math.sign(tip - from.measure) * ahead;
+    return [...dense.slice(0, i + 1), utilSliceLine(other, at, utilLineLength(other))[0]];
+}
+
+
 // extra vertices so no segment of a [lon, lat] line is longer than `step` metres
 export function utilDensifyLine(coords: Pt[], step: number): Pt[] {
     const out: Pt[] = coords.length ? [coords[0]] : [];
