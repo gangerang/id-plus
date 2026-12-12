@@ -5,6 +5,8 @@ Unreleased into the new version's section.
 
 ## Unreleased
 
+## 0.4.0 (2026-12-13), based on iD 2.43.0-dev
+
 - Align to topo (K) works on tracks and paths too, moving them onto the NSW track in the Bushwalkers Topo
 - Align only part of a stream or track by selecting two of its points, with or without the way
 
