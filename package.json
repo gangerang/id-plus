@@ -1,7 +1,7 @@
 {
   "name": "@openstreetmap/id",
   "version": "2.43.0-dev",
-  "idPlusVersion": "0.4.0",
+  "idPlusVersion": "0.5.0",
   "description": "A friendly editor for OpenStreetMap",
   "main": "dist/iD.min.js",
   "repository": {

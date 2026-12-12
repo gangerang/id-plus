@@ -5,6 +5,8 @@ Unreleased into the new version's section.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-13), based on iD 2.43.0-dev
+
 - Align to heatmap (Shift+H): move a road, track or path, or the stretch between two selected points, onto the brightest line of the Strava heatmap overlay
 - Follow draws tracks too: Tab switches between streams and tracks, and Shift+H switches tracks between the NSW tracks and the Strava heatmap, even partway along a line
 - Trace stays on after adding a stream, without opening the sidebar, until you press 4 or Esc or click its button
