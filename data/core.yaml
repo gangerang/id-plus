@@ -68,10 +68,23 @@ en:
       too_short: Nothing long enough to add here.
     follow:
       title: Follow
-      description: "Click where a stream starts, move along it, and click where it ends. The line keeps to the Bushwalkers Topo stream where there is one and to the valley floor elsewhere. Start at the end of a waterway to extend it, or start and finish on one to realign that stretch. Backspace drops the last stretch, Esc cancels."
+      description: "Click where a stream or track starts, move along it, and click where it ends. A stream keeps to the Bushwalkers Topo stream where there is one and to the valley floor elsewhere; a track keeps to the NSW track where there is one and to the Strava heatmap elsewhere. Tab switches between streams and tracks, Shift+H between the NSW tracks and the heatmap. Start at the end of a way to extend it, or start and finish on one to realign that stretch. Backspace drops the last stretch, Esc cancels."
       annotation: Added a stream along the valley floor.
+      annotation_track: Added a track along the topo and the heatmap.
       extended: Extended a waterway along the valley floor.
+      extended_track: Extended a track along the topo and the heatmap.
       aligned: Realigned a stretch of waterway along the valley floor.
+      aligned_track: Realigned a stretch of track along the topo and the heatmap.
+      kind_stream: "Following streams. Tab switches to tracks."
+      kind_track: "Following tracks. Tab switches to streams, Shift+H to the Strava heatmap."
+      source_heat: "Keeping to the Strava heatmap. Shift+H switches back to the NSW tracks."
+      source_topo: "Keeping to the NSW tracks, and the heatmap where there are none. Shift+H keeps to the heatmap."
+      heat_tracks_only: "The heatmap is for tracks. Press Tab to follow tracks first."
+      no_heatmap: "Turn on a Strava heatmap overlay first: Follow keeps to the one showing."
+      label:
+        stream: Stream
+        track_topo: Track · NSW
+        track_heat: Track · heatmap
       too_short: Nothing long enough to add here.
       out_of_order: "Its junctions don't fall in order along the new line, so that stretch can't be realigned safely."
   operations:
@@ -92,6 +105,18 @@ en:
       not_found: "No Bushwalkers Topo stream runs beside this waterway, and no valley floor could be found along it."
       too_long: "There's no topo stream beside this waterway, and it's too long to align to the valley floor in one go. Split it first."
       out_of_order: "Its junctions don't fall in order along the topo stream, so it can't be aligned safely."
+      not_downloaded: This can't be aligned because parts of it have not yet been downloaded.
+      connected_to_hidden: This can't be aligned because it is connected to a hidden feature.
+    align_heatmap:
+      title: Align to heatmap
+      key: H
+      description: "Move this road, track or path onto the brightest line of the Strava heatmap overlay, keeping its ends, junctions and tagged points. Select two of its points as well to align only between them."
+      description_part: "Move the stretch of this road, track or path between the two selected points onto the brightest line of the Strava heatmap overlay."
+      annotation: Aligned a way to the Strava heatmap.
+      no_heatmap: "Turn on a Strava heatmap overlay first: this follows the one showing."
+      not_found: "The heatmap shows no clear line within 30 m of this way."
+      too_long: "This is too long to align to the heatmap in one go. Select two of its points to align a stretch."
+      out_of_order: "Its junctions don't fall in order along the heatmap's line, so it can't be aligned safely."
       not_downloaded: This can't be aligned because parts of it have not yet been downloaded.
       connected_to_hidden: This can't be aligned because it is connected to a hidden feature.
     add:
@@ -2418,6 +2443,7 @@ en:
         orthogonalize: "Square corners of a line or area"
         straighten: "Straighten a line or points"
         align_topo: "Align a waterway or track to the Bushwalkers Topo"
+        align_heatmap: "Align a road, track or path to the Strava heatmap"
         circularize: "Circularize a closed line or area"
         reflect_long: "Flip features across the longer axis"
         reflect_short: "Flip features across the shorter axis"

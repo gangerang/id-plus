@@ -543,6 +543,20 @@ g.auxiliary path.preview {
 .layer-follow circle.follow-snap.topo {
     fill: #ffe14d;
 }
+.layer-follow path.follow-line.heat {
+    stroke: #ff3b6b;
+}
+.layer-follow circle.follow-snap.heat {
+    fill: #ff3b6b;
+}
+.layer-follow text.follow-label {
+    font-size: 12px;
+    font-weight: bold;
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.75);
+    stroke-width: 3px;
+    paint-order: stroke;
+}
 .layer-follow circle.follow-snap.terrain {
     fill: #ff8a1f;
 }

@@ -15,3 +15,4 @@ export { operationRotate } from './rotate';
 export { operationSplit } from './split';
 export { operationStraighten } from './straighten';
 export { operationAlignTopo } from './align_topo';
+export { operationAlignHeatmap } from './align_heatmap';

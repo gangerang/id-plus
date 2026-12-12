@@ -8,7 +8,9 @@ import { geoExtent, geoSphericalDistance } from '../geo';
 import { osmNode, osmWay } from '../osm';
 import { alignWayAction } from '../operations/align_topo';
 import { traceElevationSource, traceRunsUphill } from '../renderer/trace_elevation';
-import { traceStreamTags, traceTopoSource } from '../renderer/trace_topo';
+import { traceHeatSource } from '../renderer/trace_heat';
+import { traceStreamTags, traceTopoSource, traceTrackTags } from '../renderer/trace_topo';
+import { uiCmd } from '../ui/cmd';
 import { utilKeybinding } from '../util/keybinding';
 import {
     utilDensifyLine, utilLineLength, utilMeasureOnLine, utilNearestOnLine, utilSimplifyLine, utilSliceLine, utilTidyLine
@@ -16,6 +18,7 @@ import {
 import { modeBrowse } from './browse';
 
 const TOPO_LABEL = 'NSW Spatial Services Hydro Line';
+const TRACK_LABEL = 'NSW Spatial Services Road Segment';
 const ELEVATION_LABEL = 'Bushwalking Maps elevation';
 const SNAP_PX = 12;
 // the cursor's track is kept a point every this many metres
@@ -32,6 +35,11 @@ const TOUCH_M = 2;
 const MIN_LENGTH_M = 10;
 // a line started on a waterway that keeps this close to it realigns it
 const BESIDE_M = 40;
+
+// what Follow draws, kept between visits: streams or tracks, and for tracks whether to keep to the heatmap rather
+// than the NSW tracks
+let _kind = 'stream';
+let _useHeat = false;
 
 function screenDistance(p, a, b) {
     const dx = b[0] - a[0];
@@ -80,17 +88,66 @@ export function modeFollow(context) {
         .on('finish', () => (_anchor ? finish(_cursor?.px) : browse()));
 
     const keybinding = utilKeybinding('follow')
-        .on('⎋', escape, true);
+        .on('⎋', escape, true)
+        .on('⇥', switchKind, true)
+        .on(uiCmd('⇧' + t('operations.align_heatmap.key')), switchSource, true);
 
     const debouncedLoad = debounce(load, 300);
 
 
-    // the waterway selected when the mode was entered, whose stretches it realigns
+    function isKind(way, kind = _kind) {
+        if (way?.type !== 'way' || way.isClosed()) return false;
+        return kind === 'stream' ? Boolean(way.tags.waterway) : Boolean(way.tags.highway);
+    }
+
+
+    // the waterway or track selected when the mode was entered, whose stretches it realigns
     mode.target = function(selectedIDs) {
         const entity = selectedIDs?.length === 1 ? context.hasEntity(selectedIDs[0]) : null;
-        _target = entity?.type === 'way' && entity.tags.waterway && !entity.isClosed() ? entity.id : null;
+        if (isKind(entity, 'stream')) _kind = 'stream';
+        else if (isKind(entity, 'track')) _kind = 'track';
+        _target = isKind(entity) ? entity.id : null;
         return mode;
     };
+
+
+    // Tab, before starting: streams or tracks
+    function switchKind(d3_event) {
+        d3_event.preventDefault();
+        d3_event.stopImmediatePropagation();
+        if (_anchor) return;
+        _kind = _kind === 'stream' ? 'track' : 'stream';
+        _target = null;
+        _lines = [];
+        flash(_kind === 'stream' ? 'kind_stream' : 'kind_track');
+        load();
+        draw();
+    }
+
+
+    // ⇧H: for tracks, the heatmap or the NSW tracks, even partway along a line
+    function switchSource(d3_event) {
+        d3_event.preventDefault();
+        d3_event.stopImmediatePropagation();
+        if (_kind !== 'track') {
+            flash('heat_tracks_only');
+            return;
+        }
+        if (!_useHeat && !traceHeatSource(context)) {
+            flash('no_heatmap');
+            return;
+        }
+        _useHeat = !_useHeat;
+        if (_anchor) {
+            // carry on from where the line has got to, on the new source
+            keep(_preview);
+            _anchor.line = null;
+        }
+        _lines = [];
+        flash(_useHeat ? 'source_heat' : 'source_topo');
+        load();
+        draw();
+    }
 
 
     function browse() {
@@ -117,12 +174,13 @@ export function modeFollow(context) {
 
     function load() {
         const source = traceTopoSource(context);
-        if (!source || !_layer) return;
-        const extent = context.map().extent();
         const request = ++_request;
-        source.load([[extent[0][0], extent[0][1]], [extent[1][0], extent[1][1]]])
+        if (!source || !_layer || (_kind === 'track' && _useHeat)) return;
+        const extent = context.map().extent();
+        const kind = _kind;
+        source.load([[extent[0][0], extent[0][1]], [extent[1][0], extent[1][1]]], kind)
             .then(lines => {
-                if (request !== _request || !_layer) return;
+                if (request !== _request || !_layer || kind !== _kind) return;
                 _lines = lines;
                 draw();
             })
@@ -161,7 +219,7 @@ export function modeFollow(context) {
         let end = null;
         let on = null;
         for (const way of context.history().intersects(box)) {
-            if (way.type !== 'way' || !way.tags.waterway || way.isClosed()) continue;
+            if (!isKind(way)) continue;
             const nodes = graph.childNodes(way);
             const px = nodes.map(n => projection(n.loc));
             const preferred = way.id === _target ? SNAP_PX : 0;
@@ -235,8 +293,20 @@ export function modeFollow(context) {
             .attr('cx', d => projection(d.loc)[0])
             .attr('cy', d => projection(d.loc)[1]);
 
+        // what it's drawing, and along what, beside the cursor
+        const label = _layer.selectAll('text.follow-label')
+            .data(_cursor ? [_cursor.px] : []);
+        label.exit().remove();
+        label.enter()
+            .append('text')
+            .attr('class', 'follow-label')
+            .merge(label)
+            .attr('x', d => d[0] + 14)
+            .attr('y', d => d[1] + 26)
+            .text(() => t(`modes.follow.label.${_kind === 'stream' ? 'stream' : _useHeat ? 'track_heat' : 'track_topo'}`));
+
         _layer.selectAll('path.hover').raise();
-        _layer.selectAll('path.follow-target, path.follow-line, circle.follow-snap').raise();
+        _layer.selectAll('path.follow-target, path.follow-line, circle.follow-snap, text.follow-label').raise();
     }
 
 
@@ -294,8 +364,17 @@ export function modeFollow(context) {
     }
 
 
-    // the valley floor from the anchor along the cursor's track, or the track itself without heights
+    // the valley floor from the anchor along the cursor's track, or for tracks the heatmap's brightest line; the
+    // cursor's track itself where there's neither
     function route(trail, exact) {
+        if (_kind === 'track') {
+            const heat = traceHeatSource(context);
+            if (!heat) return Promise.resolve({ coords: trail.slice(), source: 'free' });
+            return heat.route(trail, { corridor: CORRIDOR_M, endRadius: exact ? 0 : END_RADIUS_M })
+                .then(coords => (coords ? { coords: utilSimplifyLine(coords, 1), source: 'heat' }
+                    : { coords: trail.slice(), source: 'free' }))
+                .catch(() => ({ coords: trail.slice(), source: 'free' }));
+        }
         const dem = traceElevationSource(context);
         if (!dem) return Promise.resolve({ coords: trail.slice(), source: 'free' });
         return dem.valley(trail, { corridor: CORRIDOR_M, endRadius: exact ? 0 : END_RADIUS_M })
@@ -424,7 +503,7 @@ export function modeFollow(context) {
         const history = context.history();
         const used = history.currentDataUsed();
         const sources = [];
-        if (pieces.some(p => p.source === 'topo')) sources.push(TOPO_LABEL);
+        if (pieces.some(p => p.source === 'topo')) sources.push(_kind === 'track' ? TRACK_LABEL : TOPO_LABEL);
         if (pieces.some(p => p.source === 'terrain')) sources.push(ELEVATION_LABEL);
         history.dataUsed(used.concat(sources));
         context.perform(action, annotation);
@@ -501,7 +580,7 @@ export function modeFollow(context) {
             flash('out_of_order');
             return;
         }
-        perform(action, t('modes.follow.aligned'), pieces);
+        perform(action, t(`modes.follow.aligned${_kind === 'track' ? '_track' : ''}`), pieces);
     }
 
 
@@ -521,7 +600,7 @@ export function modeFollow(context) {
             return graph.replace(current.update({
                 nodes: atFirst ? ids.slice().reverse().concat(current.nodes) : current.nodes.concat(ids)
             }));
-        }, t('modes.follow.extended'), pieces);
+        }, t(`modes.follow.extended${_kind === 'track' ? '_track' : ''}`), pieces);
     }
 
 
@@ -544,20 +623,24 @@ export function modeFollow(context) {
             return;
         }
 
-        // named after the topo stream it mostly followed
+        // named after the topo stream or track it mostly followed
         const along = new Map();
         pieces.filter(p => p.source === 'topo').forEach(p => along.set(p.line, (along.get(p.line) || 0) + utilLineLength(p.coords)));
         const main = [...along.entries()].sort((a, b) => b[1] - a[1])[0];
-        const tags = main && main[1] > utilLineLength(coords) / 2 ? traceStreamTags(main[0].props) : { waterway: 'stream' };
+        const props = main && main[1] > utilLineLength(coords) / 2 ? main[0].props : null;
+        const isTrack = _kind === 'track';
+        const tags = isTrack ? traceTrackTags(props) : props ? traceStreamTags(props) : { waterway: 'stream' };
 
-        traceRunsUphill(traceElevationSource(context), tidy).then(uphill => {
+        // tracks have no direction to set
+        const uphill = isTrack ? Promise.resolve(false) : traceRunsUphill(traceElevationSource(context), tidy);
+        uphill.then(isUphill => {
             if (context.graph() !== graph || context.mode().id !== mode.id) return;
-            const way = new osmWay({ tags: tags, nodes: uphill ? ids.reverse() : ids });
+            const way = new osmWay({ tags: tags, nodes: isUphill ? ids.reverse() : ids });
             perform(graph => {
                 nodes.forEach(n => { graph = graph.replace(n); });
                 graph = addJunctions(graph, ends);
                 return graph.replace(way);
-            }, t('modes.follow.annotation'), pieces);
+            }, t(`modes.follow.annotation${isTrack ? '_track' : ''}`), pieces);
         });
     }
 

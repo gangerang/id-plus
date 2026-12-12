@@ -125,7 +125,7 @@ export function alignWayAction(graph, way, follow) {
 }
 
 
-function wayKind(entity) {
+export function wayKind(entity) {
     if (entity?.type !== 'way' || entity.isClosed()) return null;
     if (entity.tags.waterway) return 'stream';
     if (TRACK_HIGHWAYS.has(entity.tags.highway)) return 'track';
@@ -134,8 +134,9 @@ function wayKind(entity) {
 
 
 // What the selection asks to align: a stream or track on its own, or the stretch of one between two of its vertices
-// (selected with or without the way). The stretch runs from node index `from` to `to`.
-export function alignTarget(graph, selectedIDs) {
+// (selected with or without the way). The stretch runs from node index `from` to `to`. `kindOf` says which ways can
+// be aligned, and as what.
+export function alignTarget(graph, selectedIDs, kindOf = wayKind) {
     const entities = selectedIDs.map(id => graph.hasEntity(id));
     if (entities.some(e => !e)) return null;
     const ways = entities.filter(e => e.type === 'way');
@@ -143,16 +144,16 @@ export function alignTarget(graph, selectedIDs) {
     if (ways.length > 1 || nodes.length !== 0 && nodes.length !== 2 || ways.length + nodes.length !== entities.length) return null;
 
     if (!nodes.length) {
-        const kind = wayKind(ways[0]);
+        const kind = kindOf(ways[0]);
         return kind ? { way: ways[0], kind: kind, from: 0, to: ways[0].nodes.length - 1 } : null;
     }
 
     const candidates = ways.length ? ways : graph.parentWays(nodes[0]).filter(w => graph.parentWays(nodes[1]).includes(w));
-    const matching = candidates.filter(w => wayKind(w) && nodes.every(n => w.nodes.includes(n.id)));
+    const matching = candidates.filter(w => kindOf(w) && nodes.every(n => w.nodes.includes(n.id)));
     if (matching.length !== 1) return null;
     const way = matching[0];
     const [from, to] = nodes.map(n => way.nodes.indexOf(n.id)).sort((x, y) => x - y);
-    return from === to ? null : { way: way, kind: wayKind(way), from: from, to: to };
+    return from === to ? null : { way: way, kind: kindOf(way), from: from, to: to };
 }
 
 

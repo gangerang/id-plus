@@ -168,6 +168,14 @@ export function traceStreamTags(props: TraceLine['props']): Record<string, strin
 }
 
 
+// OSM tags for an NSW track
+export function traceTrackTags(props: TraceLine['props'] | null): Record<string, string> {
+    const tags: Record<string, string> = { highway: props?.class === 'track' ? 'track' : 'path' };
+    if (props?.name) tags.name = String(props.name);
+    return tags;
+}
+
+
 const TOPO_SOURCE = 'bushwalkingmaps-topo';
 let _topo: ReturnType<typeof rendererTraceTopo> | undefined;
 

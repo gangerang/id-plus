@@ -347,6 +347,11 @@
             "text": "shortcuts.editing.operations.align_topo"
           },
           {
+            "modifiers": ["⇧"],
+            "shortcuts": ["operations.align_heatmap.key"],
+            "text": "shortcuts.editing.operations.align_heatmap"
+          },
+          {
             "shortcuts": ["operations.circularize.key"],
             "text": "shortcuts.editing.operations.circularize"
           },
