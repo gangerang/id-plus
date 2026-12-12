@@ -5,6 +5,8 @@ Unreleased into the new version's section.
 
 ## Unreleased
 
+- Follow remembers whether you were drawing streams or tracks, and the NSW tracks or the heatmap, after a reload
+
 ## 0.5.0 (2026-12-13), based on iD 2.43.0-dev
 
 - Align to heatmap (Shift+H): move a road, track or path, or the stretch between two selected points, onto the brightest line of the Strava heatmap overlay

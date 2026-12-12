@@ -2,6 +2,7 @@ import { debounce } from 'es-toolkit';
 import { select as d3_select } from 'd3-selection';
 
 import { t } from '../core/localizer';
+import { prefs } from '../core/preferences';
 import { actionAddMidpoint } from '../actions/add_midpoint';
 import { behaviorDraw } from '../behavior/draw';
 import { geoExtent, geoSphericalDistance } from '../geo';
@@ -36,10 +37,10 @@ const MIN_LENGTH_M = 10;
 // a line started on a waterway that keeps this close to it realigns it
 const BESIDE_M = 40;
 
-// what Follow draws, kept between visits: streams or tracks, and for tracks whether to keep to the heatmap rather
-// than the NSW tracks
-let _kind = 'stream';
-let _useHeat = false;
+// what Follow draws, kept between visits and reloads: streams or tracks, and for tracks whether to keep to the
+// heatmap rather than the NSW tracks
+let _kind = prefs('follow-kind') === 'track' ? 'track' : 'stream';
+let _useHeat = prefs('follow-heatmap') === 'true';
 
 function screenDistance(p, a, b) {
     const dx = b[0] - a[0];
@@ -117,6 +118,7 @@ export function modeFollow(context) {
         d3_event.stopImmediatePropagation();
         if (_anchor) return;
         _kind = _kind === 'stream' ? 'track' : 'stream';
+        prefs('follow-kind', _kind);
         _target = null;
         _lines = [];
         flash(_kind === 'stream' ? 'kind_stream' : 'kind_track');
@@ -138,6 +140,7 @@ export function modeFollow(context) {
             return;
         }
         _useHeat = !_useHeat;
+        prefs('follow-heatmap', String(_useHeat));
         if (_anchor) {
             // carry on from where the line has got to, on the new source
             keep(_preview);
