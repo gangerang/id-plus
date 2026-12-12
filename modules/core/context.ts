@@ -4,6 +4,7 @@ import { dispatch as d3_dispatch, type Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 
 import packageJSON from '../../package.json';
+import idPlusJSON from '../../idplus.json';
 import type { EntityId, NodeId, NoteId, osmChangeset, OsmEntity } from '../osm';
 import { t, localizer } from './localizer';
 import { fileFetcher, type AssetMap } from './file_fetcher';
@@ -186,7 +187,7 @@ export function coreContext(this: object): coreContext {
   let _deferred = new Set<number>();
 
   context.version = packageJSON.version;
-  context.idPlusVersion = packageJSON.idPlusVersion;
+  context.idPlusVersion = idPlusJSON.version;
   context.privacyVersion = '20201202';
 
   // iD will alter the hash so cache the parameters intended to setup the session

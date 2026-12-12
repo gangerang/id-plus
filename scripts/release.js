@@ -1,4 +1,4 @@
-// Releases a new version of iD+: bumps idPlusVersion in package.json, turns the Unreleased section of
+// Releases a new version of iD+: bumps the version in idplus.json, turns the Unreleased section of
 // IDPLUS_CHANGELOG.md into the new version's, commits and tags them, and pushes dev and main, which deploys.
 //
 //   npm run release -- <major|minor|patch> [--dry-run] [--skip-checks]
@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const PACKAGE = 'package.json';
+// kept out of package.json, so a release doesn't change it and the deploy keeps its cached npm install
+const VERSION_FILE = 'idplus.json';
 const CHANGELOG = 'IDPLUS_CHANGELOG.md';
 const TAG_PREFIX = 'idplus-v';
 const BRANCH = 'dev';
@@ -64,10 +66,10 @@ const commits = git('log', '--no-merges', '--reverse', '--format=%s', ...range, 
   .split('\n')
   .filter(Boolean);
 
-const pkgText = fs.readFileSync(PACKAGE, 'utf8');
-const pkg = JSON.parse(pkgText);
-const current = pkg.idPlusVersion;
-if (!/^\d+\.\d+\.\d+$/.test(current || '')) fail(`idPlusVersion in ${PACKAGE} isn't a version: ${current}`);
+const pkg = JSON.parse(fs.readFileSync(PACKAGE, 'utf8'));
+const versionText = fs.readFileSync(VERSION_FILE, 'utf8');
+const current = JSON.parse(versionText).version;
+if (!/^\d+\.\d+\.\d+$/.test(current || '')) fail(`the version in ${VERSION_FILE} isn't a version: ${current}`);
 const next = bump(current, level);
 
 const log = fs.readFileSync(CHANGELOG, 'utf8');
@@ -99,13 +101,13 @@ if (!skipChecks) {
 }
 
 if (!dryRun) {
-  fs.writeFileSync(PACKAGE, pkgText.replace(/("idPlusVersion":\s*")[^"]*(")/, `$1${next}$2`));
+  fs.writeFileSync(VERSION_FILE, versionText.replace(/("version":\s*")[^"]*(")/, `$1${next}$2`));
   // a fresh, empty Unreleased section above the new version's
   fs.writeFileSync(CHANGELOG, log.slice(0, start) + `\n${UNRELEASED}\n\n${heading}\n\n${notes}\n` + log.slice(bodyEnd));
 }
 
 const tag = TAG_PREFIX + next;
-run('git', ['add', PACKAGE, CHANGELOG]);
+run('git', ['add', VERSION_FILE, CHANGELOG]);
 run('git', ['commit', '--quiet', '-m', `Release iD+ ${next}`]);
 run('git', ['tag', '--annotate', tag, '--message', `iD+ ${next}\n\n${notes}`]);
 // every release tag, so any made before this script pushed tags go up too
