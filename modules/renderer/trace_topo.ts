@@ -3,7 +3,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 
 import { utilClipLine, utilSplitLines, utilStitchLines, type Piece, type Pt } from '../util/trace_lines';
 
-// Streams from the Bushwalkers Topo vector tiles, for tracing. The tiles hold the NSW lines unsimplified at
+// Streams and tracks from the Bushwalkers Topo vector tiles, for tracing. The tiles hold the NSW lines unsimplified at
 // zoom 14, cut at tile edges, so each tile's pieces are trimmed to the tile and joined back up.
 
 export interface TraceLine {
@@ -15,9 +15,15 @@ const ZOOM = 14;
 const MAX_TILES = 64;
 export const TRACE_TOPO_LAYER = 'nsw_stream';
 const KINDS = new Set(['stream', 'canal']);
+// the road layer also holds lines from OSM itself, which aren't worth aligning to
+export const TRACE_TRACK_LAYER = 'nsw_road';
+const TRACK_CLASSES = new Set(['track', 'path']);
+
+export type TraceKind = 'stream' | 'track';
 
 interface TilePieces {
-    pieces: Piece[];
+    stream: Piece[];
+    track: Piece[];
     props: Map<string, TraceLine['props']>;
 }
 
@@ -37,29 +43,37 @@ function tileTemplate(styleURL: string): Promise<string> {
 }
 
 
-// the pieces of a tile's streams, in zoom 14 pixels of the whole world
+// the pieces of a tile's streams and NSW tracks, in zoom 14 pixels of the whole world
 function decode(data: ArrayBuffer, x: number, y: number): TilePieces {
-    const out: TilePieces = { pieces: [], props: new Map() };
-    const layer = new VectorTile(new PbfReader(data)).layers[TRACE_TOPO_LAYER];
-    if (!layer) return out;
-    for (let i = 0; i < layer.length; i++) {
-        const feature = layer.feature(i);
-        const props = feature.properties as TraceLine['props'];
-        if (!KINDS.has(String(props.kind))) continue;
-        const key = JSON.stringify([props.kind, props.name ?? '', props.order ?? '', props.perennial ?? '']);
-        out.props.set(key, props);
-        const extent = feature.extent;
-        for (const ring of feature.loadGeometry()) {
-            const line = ring.map(p => [p.x, p.y] as Pt);
-            for (const part of utilClipLine(line, 0, extent)) {
-                const scale = 4096 / extent;
-                out.pieces.push({
-                    key: key,
-                    coords: part.map(([px, py]) => [(x * extent + px) * scale, (y * extent + py) * scale] as Pt)
-                });
+    const out: TilePieces = { stream: [], track: [], props: new Map() };
+    const layers = new VectorTile(new PbfReader(data)).layers;
+
+    function add(list: Piece[], layer: (typeof layers)[string] | undefined, keyOf: (props: TraceLine['props']) => string | null) {
+        if (!layer) return;
+        for (let i = 0; i < layer.length; i++) {
+            const feature = layer.feature(i);
+            const props = feature.properties as TraceLine['props'];
+            const key = keyOf(props);
+            if (!key) continue;
+            out.props.set(key, props);
+            const extent = feature.extent;
+            const scale = 4096 / extent;
+            for (const ring of feature.loadGeometry()) {
+                const line = ring.map(p => [p.x, p.y] as Pt);
+                for (const part of utilClipLine(line, 0, extent)) {
+                    list.push({
+                        key: key,
+                        coords: part.map(([px, py]) => [(x * extent + px) * scale, (y * extent + py) * scale] as Pt)
+                    });
+                }
             }
         }
     }
+
+    add(out.stream, layers[TRACE_TOPO_LAYER], props => KINDS.has(String(props.kind)) ?
+        JSON.stringify([props.kind, props.name ?? '', props.order ?? '', props.perennial ?? '']) : null);
+    add(out.track, layers[TRACE_TRACK_LAYER], props => TRACK_CLASSES.has(String(props.class)) && props.source === 'nsw' ?
+        JSON.stringify(['nsw_road', props.class, props.name ?? '']) : null);
     return out;
 }
 
@@ -109,8 +123,9 @@ export function rendererTraceTopo(styleURL: string) {
         return p;
     }
 
-    // every stream in the tiles covering `extent` ([[west, south], [east, north]]), joined across tile edges
-    function load(extent: [[number, number], [number, number]]): Promise<TraceLine[]> {
+    // every stream, or NSW track, in the tiles covering `extent` ([[west, south], [east, north]]), joined across tile
+    // edges
+    function load(extent: [[number, number], [number, number]], kind: TraceKind = 'stream'): Promise<TraceLine[]> {
         const { x0, x1, y0, y1 } = tileRange(extent);
         if ((x1 - x0 + 1) * (y1 - y0 + 1) > MAX_TILES) return Promise.resolve([]);
         if (!_template) {
@@ -131,8 +146,9 @@ export function rendererTraceTopo(styleURL: string) {
             const onEdge = (p: Pt) => [p[0], p[1]].some(v => Math.abs(v / 4096 - Math.round(v / 4096)) < 1e-6);
             // the tiles merge two headwaters into one line through the start of the stream they form
             const order = (piece: { key: string }) => Number(props.get(piece.key)?.order) || 0;
-            const stitched = utilStitchLines(tiles.flatMap(t => t.pieces), onEdge);
-            return utilSplitLines(stitched, (line, other) => order(other) > order(line))
+            const stitched = utilStitchLines(tiles.flatMap(t => t[kind]), onEdge);
+            const lines = kind === 'stream' ? utilSplitLines(stitched, (line, other) => order(other) > order(line)) : stitched;
+            return lines
                 .map(line => ({ coords: line.coords.map(toLonLat), props: props.get(line.key)! }));
         });
     }

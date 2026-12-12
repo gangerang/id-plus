@@ -80,8 +80,14 @@ en:
     align_topo:
       title: Align to topo
       key: K
-      description: "Move this waterway onto the line the Bushwalkers Topo has for it, keeping its junctions and tagged points. Any stretch the topo doesn't cover stays where it is. Where the topo has no stream beside it, it's moved onto the valley floor instead."
+      description_stream: "Move this waterway onto the line the Bushwalkers Topo has for it, keeping its junctions and tagged points. Any stretch the topo doesn't cover stays where it is. Where the topo has no stream beside it, it's moved onto the valley floor instead."
+      description_stream_part: "Move the stretch of this waterway between the two selected points onto the Bushwalkers Topo stream, or the valley floor where there's no topo stream. The rest stays where it is."
+      description_track: "Move this track onto the NSW track the Bushwalkers Topo has for it, keeping its junctions and tagged points. Any stretch the topo doesn't cover stays where it is. Select two of its points as well to align only between them."
+      description_track_part: "Move the stretch of this track between the two selected points onto the NSW track the Bushwalkers Topo has for it. The rest stays where it is."
       annotation: Aligned a waterway to the Bushwalkers Topo.
+      annotation_track: Aligned a track to the Bushwalkers Topo.
+      not_found_track: "No NSW track in the Bushwalkers Topo runs beside this track."
+      out_of_order_track: "Its junctions don't fall in order along the topo track, so it can't be aligned safely."
       annotation_terrain: Aligned a waterway to the valley floor.
       not_found: "No Bushwalkers Topo stream runs beside this waterway, and no valley floor could be found along it."
       too_long: "There's no topo stream beside this waterway, and it's too long to align to the valley floor in one go. Split it first."
@@ -2411,7 +2417,7 @@ en:
         rotate: "Rotate selected features"
         orthogonalize: "Square corners of a line or area"
         straighten: "Straighten a line or points"
-        align_topo: "Align a waterway to the Bushwalkers Topo"
+        align_topo: "Align a waterway or track to the Bushwalkers Topo"
         circularize: "Circularize a closed line or area"
         reflect_long: "Flip features across the longer axis"
         reflect_short: "Flip features across the shorter axis"

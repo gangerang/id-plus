@@ -8,12 +8,23 @@ import {
     utilFollowLines, utilLineLength, utilMeasureOnLine, utilSliceLine, utilTidyLine
 } from '../util/trace_lines';
 
-const ICON = '#iD-waterway-stream';
-const SOURCE_LABEL = 'NSW Spatial Services Hydro Line';
 const ELEVATION_LABEL = 'Bushwalking Maps elevation';
-// how far the topo stream may be from the OSM one: further when the names agree
-const WITHIN_NAMED_M = 75;
-const WITHIN_M = 40;
+const KINDS = {
+    stream: {
+        icon: '#iD-waterway-stream',
+        label: 'NSW Spatial Services Hydro Line',
+        // how far the topo line may be from the OSM one: further when the names agree
+        withinNamed: 75,
+        within: 40
+    },
+    track: {
+        icon: '#temaki-pedestrian',
+        label: 'NSW Spatial Services Road Segment',
+        withinNamed: 50,
+        within: 30
+    }
+};
+const TRACK_HIGHWAYS = new Set(['track', 'path', 'footway', 'bridleway', 'cycleway']);
 // no new vertex this close to a kept one
 const GAP_M = 2;
 // kept nodes that land on the same point are spread this far apart along the path
@@ -114,23 +125,49 @@ export function alignWayAction(graph, way, follow) {
 }
 
 
-export function operationAlignTopo(context, selectedIDs) {
-    const entity = selectedIDs.length === 1 ? context.hasEntity(selectedIDs[0]) : null;
-    const isStream = entity?.type === 'way' && !!entity.tags.waterway && !entity.isClosed();
-    const source = isStream ? traceTopoSource(context) : null;
+function wayKind(entity) {
+    if (entity?.type !== 'way' || entity.isClosed()) return null;
+    if (entity.tags.waterway) return 'stream';
+    if (TRACK_HIGHWAYS.has(entity.tags.highway)) return 'track';
+    return null;
+}
 
-    function extent(graph) {
-        let e = geoExtent();
-        graph.childNodes(graph.entity(entity.id)).forEach(n => { e = e.extend(geoExtent(n.loc)); });
-        return e;
+
+// What the selection asks to align: a stream or track on its own, or the stretch of one between two of its vertices
+// (selected with or without the way). The stretch runs from node index `from` to `to`.
+export function alignTarget(graph, selectedIDs) {
+    const entities = selectedIDs.map(id => graph.hasEntity(id));
+    if (entities.some(e => !e)) return null;
+    const ways = entities.filter(e => e.type === 'way');
+    const nodes = entities.filter(e => e.type === 'node');
+    if (ways.length > 1 || nodes.length !== 0 && nodes.length !== 2 || ways.length + nodes.length !== entities.length) return null;
+
+    if (!nodes.length) {
+        const kind = wayKind(ways[0]);
+        return kind ? { way: ways[0], kind: kind, from: 0, to: ways[0].nodes.length - 1 } : null;
     }
+
+    const candidates = ways.length ? ways : graph.parentWays(nodes[0]).filter(w => graph.parentWays(nodes[1]).includes(w));
+    const matching = candidates.filter(w => wayKind(w) && nodes.every(n => w.nodes.includes(n.id)));
+    if (matching.length !== 1) return null;
+    const way = matching[0];
+    const [from, to] = nodes.map(n => way.nodes.indexOf(n.id)).sort((x, y) => x - y);
+    return from === to ? null : { way: way, kind: wayKind(way), from: from, to: to };
+}
+
+
+export function operationAlignTopo(context, selectedIDs) {
+    const target = alignTarget(context.graph(), selectedIDs);
+    const kind = target ? KINDS[target.kind] : null;
+    const source = target ? traceTopoSource(context) : null;
+    const isPart = target ? target.from > 0 || target.to < target.way.nodes.length - 1 : false;
 
     function flash(key) {
         context.ui().flash
             .duration(4000)
-            .iconName(ICON)
+            .iconName(kind.icon)
             .iconClass('operation disabled')
-            .label(t.append('operations.align_topo.' + key))();
+            .label(t.append(`operations.align_topo.${key}${target.kind === 'track' ? '_track' : ''}`))();
     }
 
 
@@ -150,8 +187,8 @@ export function operationAlignTopo(context, selectedIDs) {
     }
 
 
-    // without a topo stream beside it, the whole way moves onto the valley floor it runs along
-    function alignToTerrain(graph, way, coords) {
+    // without a topo stream beside it, the stretch moves onto the valley floor it runs along
+    function alignToTerrain(graph, way, coords, offset) {
         const dem = traceElevationSource(context);
         if (!dem) {
             flash('not_found');
@@ -168,25 +205,36 @@ export function operationAlignTopo(context, selectedIDs) {
                 flash('not_found');
                 return;
             }
-            apply(graph, way, { path: path, start: 0, end: length }, ELEVATION_LABEL, t('operations.align_topo.annotation_terrain'));
+            apply(graph, way, { path: path, start: offset, end: offset + length }, ELEVATION_LABEL,
+                t('operations.align_topo.annotation_terrain'));
         });
     }
 
 
     const operation = function() {
         const graph = context.graph();
-        const way = graph.entity(entity.id);
-        const coords = graph.childNodes(way).map(n => n.loc);
-        const box = extent(graph).padByMeters(WITHIN_NAMED_M * 2);
+        const way = graph.entity(target.way.id);
+        const all = graph.childNodes(way).map(n => n.loc);
+        const coords = all.slice(target.from, target.to + 1);
+        const offset = utilLineLength(all.slice(0, target.from + 1));
+        let box = geoExtent();
+        coords.forEach(loc => { box = box.extend(geoExtent(loc)); });
+        box = box.padByMeters(kind.withinNamed * 2);
 
-        source.load([[box[0][0], box[0][1]], [box[1][0], box[1][1]]])
+        source.load([[box[0][0], box[0][1]], [box[1][0], box[1][1]]], target.kind)
             .then(lines => {
                 if (context.graph() !== graph) return;
                 const named = way.tags.name ? lines.filter(l => l.props.name === way.tags.name) : [];
-                const follow = named.length ? utilFollowLines(named.map(l => l.coords), coords, WITHIN_NAMED_M)
-                    : utilFollowLines(lines.map(l => l.coords), coords, WITHIN_M);
-                if (follow) apply(graph, way, follow, SOURCE_LABEL, operation.annotation());
-                else alignToTerrain(graph, way, coords);
+                const follow = (named.length ? utilFollowLines(named.map(l => l.coords), coords, kind.withinNamed) : null) ||
+                    utilFollowLines(lines.map(l => l.coords), coords, kind.within);
+                if (follow) {
+                    apply(graph, way, { ...follow, start: follow.start + offset, end: follow.end + offset }, kind.label,
+                        operation.annotation());
+                } else if (target.kind === 'stream') {
+                    alignToTerrain(graph, way, coords, offset);
+                } else {
+                    flash('not_found');
+                }
             })
             .catch(err => {
                 console.error(err);
@@ -196,7 +244,7 @@ export function operationAlignTopo(context, selectedIDs) {
 
 
     operation.available = function() {
-        return Boolean(source);
+        return Boolean(target && source);
     };
 
 
@@ -204,29 +252,30 @@ export function operationAlignTopo(context, selectedIDs) {
     operation.disabled = function() {
         const osm = context.connection();
         if (osm && !context.inIntro()) {
-            const missing = context.graph().childNodes(entity).filter(n => !osm.isDataLoaded(n.loc));
+            const missing = context.graph().childNodes(target.way).filter(n => !osm.isDataLoaded(n.loc));
             if (missing.length) {
                 missing.forEach(n => context.loadTileAtLoc(n.loc));
                 return 'not_downloaded';
             }
         }
-        if (context.hasHiddenConnections(entity.id)) return 'connected_to_hidden';
+        if (context.hasHiddenConnections(target.way.id)) return 'connected_to_hidden';
         return false;
     };
 
 
     operation.tooltip = function() {
         const disabled = operation.disabled();
-        return disabled ? t.append('operations.align_topo.' + disabled) : t.append('operations.align_topo.description');
+        if (disabled) return t.append('operations.align_topo.' + disabled);
+        return t.append(`operations.align_topo.description_${target.kind}${isPart ? '_part' : ''}`);
     };
 
 
     operation.annotation = function() {
-        return t('operations.align_topo.annotation');
+        return t(`operations.align_topo.annotation${target.kind === 'track' ? '_track' : ''}`);
     };
 
 
-    operation.icon = () => ICON;
+    operation.icon = () => kind.icon;
     operation.id = 'align_topo';
     operation.keys = [t('operations.align_topo.key')];
     operation.title = t.append('operations.align_topo.title');
