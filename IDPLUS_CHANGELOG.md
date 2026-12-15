@@ -5,6 +5,8 @@ Unreleased into the new version's section.
 
 ## Unreleased
 
+## 0.7.0 (2026-12-16), based on iD 2.43.0-dev
+
 - Trace and Follow are greyed out outside New South Wales, where the topo they follow has no data, and say why
 - iD+ has its own name, welcome text, privacy policy and bug report links, pointing at the iD+ repository rather than iD's
 
