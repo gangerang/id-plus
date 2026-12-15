@@ -5,6 +5,8 @@ vi.mock('../../../config/id.js', async (importOriginal) => ({
     stravaHeatUrl: 'https://heat.example.com'
 }));
 
+// the test setup has already loaded iD, and this module with it, before the mock above
+vi.resetModules();
 const { stravaPass } = await import('../../../modules/renderer/strava_pass');
 
 function connection(token: string | null) {
