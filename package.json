@@ -1,14 +1,15 @@
 {
-  "name": "@openstreetmap/id",
+  "name": "id-plus",
+  "private": true,
   "version": "2.43.0-dev",
-  "description": "A friendly editor for OpenStreetMap",
+  "description": "iD with extra tools for mapping tracks, paths and streams",
   "main": "dist/iD.min.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openstreetmap/iD.git"
+    "url": "git+https://github.com/gangerang/id-plus.git"
   },
-  "homepage": "https://github.com/openstreetmap/iD",
-  "bugs": "https://github.com/openstreetmap/iD/issues",
+  "homepage": "https://id-plus.al3x.au",
+  "bugs": "https://github.com/gangerang/id-plus/issues",
   "keywords": [
     "editor",
     "openstreetmap"

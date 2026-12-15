@@ -1,57 +1,64 @@
-# iD - friendly JavaScript editor for [OpenStreetMap](https://www.openstreetmap.org/)
+# iD+
 
-[![build](https://github.com/openstreetmap/iD/workflows/build/badge.svg)](https://github.com/openstreetmap/iD/actions?query=workflow%3A%22build%22)
+iD+ is the [iD](https://github.com/openstreetmap/iD) editor for [OpenStreetMap](https://www.openstreetmap.org/) with extra tools for mapping tracks, paths and streams. Most of the extra tools work in New South Wales, Australia, for now.
 
-## Basics
+Use it at **https://id-plus.al3x.au**. Sign in with your OpenStreetMap account, as you would in iD.
 
-* iD is a JavaScript [OpenStreetMap](https://www.openstreetmap.org/) editor.
-* It's intentionally simple. It lets you do the most basic tasks while not breaking other people's data.
-* It supports all popular modern desktop browsers: Chrome, Firefox, Safari, Opera, and Edge.
-* Data is rendered with [d3.js](https://d3js.org/).
+iD+ is unofficial. It isn't made or supported by the iD team or the OpenStreetMap Foundation. Report problems with iD+ in [this repository's issues](https://github.com/gangerang/id-plus/issues), not to iD.
 
-## Participate!
+## What iD+ adds
 
-* Read the project [Code of Conduct](CODE_OF_CONDUCT.md) and remember to be nice to one another.
-* Read up on [Contributing and the code style of iD](CONTRIBUTING.md).
-* See [open issues in the issue tracker](https://github.com/openstreetmap/iD/issues?state=open)
-if you're looking for something to do.
-* [Translate!](https://github.com/openstreetmap/iD/blob/develop/CONTRIBUTING.md#translating)
-* Test a prerelease version of iD:
-  * Stable mirror of `release` branch: https://ideditor-release.netlify.app
-  * Development mirror of `develop` branch + latest translations: https://ideditor.netlify.app
-* Expect regular update releases of iD about every month.
+These work anywhere:
 
-Come on in, the water's lovely. More help?
-* [OpenStreetMap US Slack](https://slack.openstreetmap.us/) (`#id` channel)
-* [OpenStreetMap Discord](https://discord.com/invite/openstreetmap) (`#id-and-rapid` channel)
-* [OpenStreetMap community forum](https://community.openstreetmap.org/)
+- Backgrounds and overlays drawn with MapLibre GL: raster imagery, PMTiles, vector tiles, `style.json` maps and terrain, including your own saved custom sources
+- OpenStreetMap vector overlays for water, tracks and paths, and walking features
+- Colour features by your edits, by age, by recent edits from others or by last editor, with a legend
+- A list of unsaved edits in the Map Data pane, where you can discard some or all of them
+- Rolling backups of unsaved edits, with a warning when a tab's edits aren't being saved
+- The imagery and datasets you used, listed on the upload screen and recorded in `imagery_used` and `source`
+- The Strava heatmap, for signed-in mappers with 10 or more changesets, and Align to heatmap (Shift+H) to move a road, track or path onto its brightest line
 
-## Installation
+These work in New South Wales, using the [Bushwalkers Topo](https://bushwalkingmaps.com) and NSW Spatial Services data:
 
-Follow the steps in the [how to get started guide](https://github.com/openstreetmap/iD/wiki/How-to-get-started#build-and-test-instructions) on how to install, build and run iD locally.
+- **Trace** (4): click streams on the topo to add them, joined to the waterways already mapped
+- **Follow** (5): draw a stream or track by moving along it, keeping to the topo, the valley floor or the heatmap
+- **Align to topo** (K): move a stream, track or path onto the topo's line for it, or just the stretch between two selected points
 
-iD is also published as an [npm package](https://www.npmjs.com/package/@openstreetmap/id).
+The full list, release by release, is in [IDPLUS_CHANGELOG.md](IDPLUS_CHANGELOG.md).
 
-## License
+### Keyboard changes from iD
 
-iD is available under the [ISC License](https://opensource.org/licenses/ISC).
-See the [LICENSE.md](LICENSE.md) file for more details.
+| Key | iD+ | iD |
+| --- | --- | --- |
+| Shift+O | Show or hide OpenStreetMap data | Option+W |
+| 4, 5 | Trace, Follow | — |
+| K | Align to topo | — |
+| Shift+H | Align to heatmap; in Follow, switch between NSW tracks and the heatmap | — |
 
-iD also bundles portions of the following open source software.
+## Edits made with iD+
 
-* [D3.js (BSD-3-Clause)](https://github.com/d3/d3)
-* [CLDR (Unicode Consortium Terms of Use)](https://github.com/unicode-cldr/cldr-json)
-* [editor-layer-index (CC-BY-SA 3.0)](https://github.com/osmlab/editor-layer-index)
-* [Font Awesome (CC-BY 4.0)](https://fontawesome.com/license)
-* [Maki (CC0 1.0)](https://github.com/mapbox/maki)
-* [Temaki (CC0 1.0)](https://github.com/ideditor/temaki)
-* [Röntgen icon set (CC-BY 4.0)](https://github.com/enzet/Roentgen)
-* [Mapillary JS (MIT)](https://github.com/mapillary/mapillary-js)
-* [iD Tagging Schema (ISC)](https://github.com/openstreetmap/id-tagging-schema)
-* [name-suggestion-index (BSD-3-Clause)](https://github.com/osmlab/name-suggestion-index)
-* [osm-community-index (ISC)](https://github.com/osmlab/osm-community-index)
+Changesets are tagged `created_by=iD+ <version> (iD <version>)`, so they can be told apart from stock iD. Data traced from the topo or the heatmap is recorded in the changeset's `source` or `imagery_used`. Please check traced and aligned lines against imagery before you upload, as you would any tracing.
 
+## Running it yourself
 
-## Thank you
+```bash
+npm install
+npm run all      # build into dist/
+npm start        # serve on http://127.0.0.1:8080
+```
 
-Initial development of iD was made possible by a [grant of the Knight Foundation](https://blog.mapbox.com/large-investment-in-openstreetmap-from-knight-foundation-cf7aa00534db).
+The `Dockerfile` builds iD+ and serves it with nginx. Build variables:
+
+| Variable | What it's for |
+| --- | --- |
+| `ID_API_CONNECTION_CLIENT_ID` | Your own OSM OAuth 2 app's client ID. Register one at openstreetmap.org (My Settings, OAuth 2 applications) with the redirect URL `https://<your host>/land.html` and the scopes `read_prefs write_prefs write_api read_gpx write_notes`. |
+| `ID_API_CONNECTION_URL`, `ID_API_CONNECTION_API_URL` | The OSM website and API, for a test server |
+| `ID_STRAVA_HEAT_URL` | The Strava heatmap server. Leave it empty to build without the heatmap. |
+
+Releases come from `npm run release -- <major|minor|patch>`, which turns the Unreleased notes in `IDPLUS_CHANGELOG.md` into a version and deploys.
+
+## Licence and credits
+
+iD+ is available under the [ISC License](LICENSE.md), like iD, which it is built on. iD's own README, with the open source software it bundles, is in [docs/iD-README.md](docs/iD-README.md). iD+ also bundles [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (BSD-3-Clause) and [PMTiles](https://github.com/protomaps/PMTiles) (BSD-3-Clause).
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). NSW topographic data © State of New South Wales (Spatial Services, DCS), CC BY 4.0. Heatmap © Strava.

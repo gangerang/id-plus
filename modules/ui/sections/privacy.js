@@ -3,6 +3,7 @@ import { t } from '../../core/localizer';
 import { uiTooltip } from '../tooltip';
 import { svgIcon } from '../../svg/icon';
 import { uiSection } from '../section';
+import { idPlusRepoUrl } from '../../../config/id.js';
 
 export function uiSectionPrivacy(context) {
     let section = uiSection('preferences-third-party', context)
@@ -56,7 +57,7 @@ export function uiSectionPrivacy(context) {
         .append('a')
         .attr('target', '_blank')
         .call(svgIcon('#iD-icon-out-link', 'inline'))
-        .attr('href', 'https://github.com/openstreetmap/iD/blob/release/PRIVACY.md')
+        .attr('href', idPlusRepoUrl + '/blob/main/PRIVACY.md')
         .append('span')
         .call(t.append('preferences.privacy.privacy_link'));
 

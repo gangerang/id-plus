@@ -58,6 +58,7 @@ en:
       description: Pan and zoom the map.
     drag_node:
       connected_to_hidden: This can't be edited because it is connected to a hidden feature.
+    outside_coverage: "This works in New South Wales for now, where the Bushwalkers Topo has the streams and tracks it follows."
     trace:
       title: Trace
       description: "Click streams on the Bushwalkers Topo to add them to OpenStreetMap, joined to the waterways already there. Trace stays on until you press 4 or Esc, or click its button again."
@@ -1267,11 +1268,11 @@ en:
     okay: "OK"
     cancel: "Cancel"
   splash:
-    welcome: Welcome to the iD OpenStreetMap editor
-    text: "iD is a friendly but powerful tool for contributing to the world's best free world map. This is version {version}. For more information see {website} and report bugs at {github}."
-    changelog: changelog
+    welcome: Welcome to iD+, an OpenStreetMap editor
+    text: "iD+ is the iD editor with extra tools for tracing tracks and streams, mostly in New South Wales so far. It's built on iD {version} and is unofficial: it isn't made by the iD team or the OpenStreetMap Foundation. For what's new see the {website}, and report bugs at {github}."
+    changelog: iD+ changelog
     privacy_update: "Our privacy policy has recently been updated."
-    privacy_policy: iD privacy policy
+    privacy_policy: iD+ privacy policy
     privacy: "{updateMessage} By using this software, you agree to do so in accordance with the {privacyLink}."
     privacy_settings: Your Privacy Settings
     walkthrough: "Start the Walkthrough"

@@ -50,6 +50,7 @@ import { uiPanePreferences } from './panes/preferences';
 import { uiEditColourLegend } from './edit_colour_legend';
 import { uiEditSafety } from './edit_safety';
 import { utilIsDrawing } from '../util';
+import { idPlusRepoUrl } from '../../config/id.js';
 
 export function uiInit(context) {
     var _initCounter = 0;
@@ -330,7 +331,7 @@ export function uiInit(context) {
         issueLinks
             .append('a')
             .attr('target', '_blank')
-            .attr('href', 'https://github.com/openstreetmap/iD/issues')
+            .attr('href', idPlusRepoUrl + '/issues')
             .attr('aria-label', t('report_a_bug'))
             .call(svgIcon('#iD-icon-bug', 'light'))
             .call(uiTooltip()
