@@ -7,8 +7,9 @@ COPY . .
 ARG ID_API_CONNECTION_URL=https://www.openstreetmap.org
 ARG ID_API_CONNECTION_API_URL=https://api.openstreetmap.org
 ARG ID_API_CONNECTION_CLIENT_ID=uzCUURBssknnZoIqVxD0Ciez-NSA51-uspS3pWxhW9E
-# the Strava heatmap proxy's access key, set in Coolify rather than here
-ARG ID_STRAVA_HEAT_KEY
+# the Strava heatmap server, which gives signed-in OSM users a pass (no key in the build). Leave it empty to build
+# without the heatmap
+ARG ID_STRAVA_HEAT_URL=https://heat.al3x.au
 # the build fetches from servers far from Sydney, slower than Node's 250 ms IPv4/IPv6 race allows
 ENV NODE_OPTIONS=--no-network-family-autoselection
 RUN npm run all && node scripts/hash_assets.js

@@ -248009,7 +248009,7 @@
     "id": "strava-heatmap",
     "name": "Strava heatmap",
     "type": "tms",
-    "template": "https://strava-heat.ajallchin.workers.dev/{strava_key}/heat/all/{zoom}/{x}/{y}.png",
+    "template": "{strava_heat_url}/p/{strava_pass}/heat/all/{zoom}/{x}/{y}.png",
     "category": "other",
     "zoomExtent": [2, 22],
     "terms_url": "https://www.strava.com/maps/global-heatmap",

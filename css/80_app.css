@@ -6472,3 +6472,14 @@ textarea:focus:dir(rtl)::-webkit-resizer {
 .version .badge {
     cursor: pointer;
 }
+
+/* why a Strava heatmap that's on isn't showing, on its own line under the row */
+.layer-list li:has(> .heatmap-pass-problem) {
+    flex-wrap: wrap;
+}
+.layer-list .heatmap-pass-problem {
+    flex: 1 0 100%;
+    padding: 0 10px 8px 34px;
+    font-size: 12px;
+    color: #a00;
+}

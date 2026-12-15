@@ -53,8 +53,9 @@ const nominatimApiUrl = ENV__ID_NOMINATIM_API_URL
 // support/donation message on upload success screen
 const showDonationMessage = ENV__ID_SHOW_DONATION_MESSAGE !== 'false';
 
-// the Strava heatmap proxy's access key, filled into imagery templates with `{strava_key}`
-const stravaHeatKey = ENV__ID_STRAVA_HEAT_KEY;
+// the Strava heatmap server (no trailing slash), filled into imagery templates for `{strava_heat_url}`.
+// OpenStreetMap users get a pass from its /auth with their sign-in; see modules/renderer/strava_pass.ts
+const stravaHeatUrl = ENV__ID_STRAVA_HEAT_URL ? ENV__ID_STRAVA_HEAT_URL.replace(/\/+$/, '') : null;
 
 export {
   presetsCdnUrl,
@@ -65,5 +66,5 @@ export {
   taginfoApiUrl,
   nominatimApiUrl,
   showDonationMessage,
-  stravaHeatKey
+  stravaHeatUrl
 };

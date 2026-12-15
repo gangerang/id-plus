@@ -9,7 +9,7 @@ import { geoExtent, geoSphericalDistance } from '../geo';
 import { osmNode, osmWay } from '../osm';
 import { alignWayAction } from '../operations/align_topo';
 import { traceElevationSource, traceRunsUphill } from '../renderer/trace_elevation';
-import { traceHeatSource } from '../renderer/trace_heat';
+import { traceHeatProblem, traceHeatSource } from '../renderer/trace_heat';
 import { traceStreamTags, traceTopoSource, traceTrackTags } from '../renderer/trace_topo';
 import { uiCmd } from '../ui/cmd';
 import { utilKeybinding } from '../util/keybinding';
@@ -171,7 +171,13 @@ export function modeFollow(context) {
             .duration(3000)
             .iconName(mode.icon)
             .iconClass('operation')
-            .label(t.append('modes.follow.' + message))();
+            .label(heatProblem(message) || t.append('modes.follow.' + message))();
+    }
+
+    // for a heatmap that's on but has no pass, why: not signed in, too few changesets, and so on
+    function heatProblem(message) {
+        const problem = message === 'no_heatmap' && traceHeatProblem(context);
+        return problem ? t.append(problem.key, problem.params) : null;
     }
 
 

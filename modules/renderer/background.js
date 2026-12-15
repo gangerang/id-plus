@@ -10,7 +10,8 @@ import { prefs } from '../core/preferences';
 import { fileFetcher } from '../core/file_fetcher';
 import { geoMetersToOffset, geoOffsetToMeters, geoExtent } from '../geo';
 import { rendererBackgroundSource } from './background_source';
-import { stravaHeatKey } from '../../config/id.js';
+import { stravaHeatUrl } from '../../config/id.js';
+import { stravaPass } from './strava_pass';
 import { rendererTileLayer } from './tile_layer';
 import { utilAesDecrypt, utilStringQs } from '../util';
 import { utilRebind } from '../util/rebind';
@@ -62,11 +63,12 @@ export function rendererBackground(context) {
       .then(async sources => {
         if (_imageryIndex) return _imageryIndex;
 
-        // sources on the Strava heatmap proxy get its key, or are left out when the build has none
+        // sources on the Strava heatmap server get its URL, or are left out when the build has none.
+        // Their `{strava_pass}` is filled in as they're drawn (see rendererBackgroundSource)
         sources = sources
-          .filter(source => !source.template?.includes('{strava_key}') || stravaHeatKey)
-          .map(source => source.template?.includes('{strava_key}')
-            ? { ...source, template: source.template.replace('{strava_key}', stravaHeatKey) }
+          .filter(source => !source.template?.includes('{strava_heat_url}') || stravaHeatUrl)
+          .map(source => source.template?.includes('{strava_heat_url}')
+            ? { ...source, template: source.template.replace('{strava_heat_url}', stravaHeatUrl) }
             : source);
 
         const featuresById = {};
@@ -266,8 +268,9 @@ export function rendererBackground(context) {
       .style('mix-blend-mode', mixBlendMode || null);
 
 
+    // a Strava heatmap without a pass yet stays on, but isn't drawn until it has one
     let overlays = selection.selectAll('.layer-overlay')
-      .data(visibleOverlayLayers(), d => d.source().name());
+      .data(visibleOverlayLayers().filter(layer => !layer.source().template().includes('{strava_pass}')), d => d.source().name());
 
     overlays.exit()
       .remove();
@@ -623,6 +626,10 @@ export function rendererBackground(context) {
 
   background.init = () => {
     const loadPromise = background.ensureLoaded();
+
+    // redraw when a heatmap pass arrives, or the reason there isn't one changes
+    stravaPass.init(() => context.connection());
+    stravaPass.on('change.background', () => dispatch.call('change'));
 
     const hash = utilStringQs(window.location.hash);
     const requestedBackground = hash.background || hash.layer;

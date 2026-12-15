@@ -9,6 +9,7 @@ import { utilAesDecrypt } from '../util/aes';
 import { IntervalTasksQueue } from '../util/IntervalTasksQueue';
 import { localeDateString } from '../util/date';
 import { utilIsMapStyleURL, utilIsPMTiles, utilIsVectorTileTemplate } from '../util/pmtiles';
+import { stravaPass } from './strava_pass';
 
 var isRetina = window.devicePixelRatio && window.devicePixelRatio >= 2;
 
@@ -112,7 +113,10 @@ export function rendererBackgroundSource(data) {
         if (!arguments.length) {
             if (data.mapStyle !== 'heatmap') return _template;
             const { activity, palette } = source.heatmapOptions();
-            return _template.replace(/\/heat\/\w+\//, `/heat/${activity}/`) + '#' + palette;
+            // the pass from the heatmap server, or `{strava_pass}` left in while there's none
+            const pass = _template.includes('{strava_pass}') ? stravaPass.current() : null;
+            return _template.replace('{strava_pass}', pass || '{strava_pass}')
+                .replace(/\/heat\/\w+\//, `/heat/${activity}/`) + '#' + palette;
         }
         if (source.id === 'custom' || source.id === 'Bing') {
             _template = val;

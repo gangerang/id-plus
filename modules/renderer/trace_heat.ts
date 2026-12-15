@@ -1,5 +1,6 @@
 import type { Pt } from '../util/trace_lines';
 import { utilValleyPath, type HeightGrid, type ValleyOptions } from '../util/valley_path';
+import { stravaPass } from './strava_pass';
 
 // The Strava heatmap overlay as a grid to route along: its brightest line is where people actually go. The tiles are
 // greyscale, brighter where busier; they're blurred a little so a wide, saturated band is brightest along its middle,
@@ -159,6 +160,14 @@ export function rendererTraceHeat(template: string, load: (url: string) => Promi
 }
 
 
+// When a Strava heatmap overlay is on but can't be used, why not, as a string key and its replacements: no pass from
+// the heatmap server yet, too few changesets, and so on. Null when there's no heatmap overlay on, or it works.
+export function traceHeatProblem(context: { background(): { overlayLayerSources(): HeatSource[] } }) {
+    const overlay = context.background().overlayLayerSources().find(source => source.mapStyle?.() === 'heatmap');
+    if (!overlay || !overlay.template().includes('{strava_pass}')) return null;
+    return stravaPass.problem() ?? { key: 'background.heatmap.pass.loading' };
+}
+
 const _heats = new Map<string, ReturnType<typeof rendererTraceHeat>>();
 
 // the Strava heatmap overlay that's showing, for its sport; undefined when none is
@@ -166,6 +175,7 @@ export function traceHeatSource(context: { background(): { overlayLayerSources()
     const overlay = context.background().overlayLayerSources().find(source => source.mapStyle?.() === 'heatmap');
     if (!overlay) return undefined;
     const template = overlay.template().split('#')[0];
+    if (template.includes('{strava_pass}')) return undefined;   // no pass from the heatmap server yet
     let heat = _heats.get(template);
     if (!heat) {
         heat = rendererTraceHeat(template);

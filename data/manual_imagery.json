@@ -281,7 +281,7 @@
         "name": "Strava heatmap",
         "type": "tms",
         "category": "other",
-        "url": "https://strava-heat.ajallchin.workers.dev/{strava_key}/heat/all/{zoom}/{x}/{y}.png",
+        "url": "{strava_heat_url}/p/{strava_pass}/heat/all/{zoom}/{x}/{y}.png",
         "attribution": {
             "required": true,
             "text": "Heatmap © Strava",

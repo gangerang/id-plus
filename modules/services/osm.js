@@ -1208,6 +1208,12 @@ export default {
     },
 
 
+    // the OAuth 2 access token, for the Strava heatmap server to check who's signed in
+    getAccessToken: function() {
+        return oauth.authenticated() ? oauth.getAccessToken() : null;
+    },
+
+
     /**
      * @param {Callback<unknown>} [callback]
      * @param {import('osm-auth').LoginOptions} [options]
