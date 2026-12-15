@@ -11,6 +11,7 @@ import { uiSection } from '../section';
 import { uiSettingsCustomSource } from '../settings/custom_source';
 import { HEATMAP_ACTIVITIES } from '../../renderer/background_source';
 import { HEATMAP_PALETTES } from '../../renderer/heatmap_palettes';
+import { stravaPass } from '../../renderer/strava_pass';
 
 export function uiSectionOverlayList(context) {
 
@@ -60,6 +61,21 @@ export function uiSectionOverlayList(context) {
             .selectAll('input')
             .property('checked', active)
             .property('disabled', disabled);
+
+        // under a Strava heatmap that's on, why it isn't showing: not signed in, too few changesets, and so on
+        selection.selectAll('li')
+            .filter(isHeatmap)
+            .each(function(d) {
+                const problem = active(d) ? stravaPass.problem() : null;
+                const note = d3_select(this).selectAll('.heatmap-pass-problem')
+                    .data(problem ? [problem] : []);
+                note.exit().remove();
+                note.enter()
+                    .append('div')
+                    .attr('class', 'heatmap-pass-problem')
+                    .merge(note)
+                    .text(p => t(p.key, p.params));
+            });
     }
 
 

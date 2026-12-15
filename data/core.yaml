@@ -894,6 +894,13 @@ en:
     custom: Custom
     overlays: Overlays
     heatmap:
+      pass:
+        signed_out: Sign in to OpenStreetMap to see the Strava heatmap.
+        loading: Checking your OpenStreetMap account for the Strava heatmap…
+        changesets: "The Strava heatmap is for mappers with {needed} or more changesets. You have {count}."
+        osm_blocked: The Strava heatmap isn't available while your OpenStreetMap account is blocked.
+        closed: The Strava heatmap isn't available right now.
+        error: "Couldn't reach the Strava heatmap. Trying again in a minute."
       activity:
         label: Sport
         all: All

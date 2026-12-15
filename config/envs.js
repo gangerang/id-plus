@@ -19,8 +19,8 @@ const envs = {
 
   ENV__ID_SHOW_DONATION_MESSAGE: JSON.stringify(process.env.ID_SHOW_DONATION_MESSAGE || null),
 
-  // the access key of the Strava heatmap proxy, for the overlays whose URL has `{strava_key}`
-  ENV__ID_STRAVA_HEAT_KEY: JSON.stringify(process.env.ID_STRAVA_HEAT_KEY || null),
+  // the Strava heatmap server, for the overlays whose URL starts `{strava_heat_url}`; left out when unset
+  ENV__ID_STRAVA_HEAT_URL: JSON.stringify(process.env.ID_STRAVA_HEAT_URL || null),
 };
 
 export default envs;

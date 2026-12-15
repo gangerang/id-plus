@@ -1,7 +1,7 @@
 import { t } from '../core/localizer';
 import { behaviorOperation } from '../behavior/operation';
 import { uiCmd } from '../ui/cmd';
-import { traceHeatSource } from '../renderer/trace_heat';
+import { traceHeatProblem, traceHeatSource } from '../renderer/trace_heat';
 import { utilLineLength, utilTidyLine } from '../util/trace_lines';
 import { alignTarget, alignWayAction } from './align_topo';
 
@@ -28,7 +28,13 @@ export function operationAlignHeatmap(context, selectedIDs) {
             .duration(4000)
             .iconName(ICON)
             .iconClass('operation disabled')
-            .label(t.append('operations.align_heatmap.' + key))();
+            .label(message(key))();
+    }
+
+    // the message for a reason it can't align, which for a heatmap that's on but has no pass says why
+    function message(key) {
+        const problem = key === 'no_heatmap' && traceHeatProblem(context);
+        return problem ? t.append(problem.key, problem.params) : t.append('operations.align_heatmap.' + key);
     }
 
 
@@ -93,7 +99,7 @@ export function operationAlignHeatmap(context, selectedIDs) {
 
     operation.tooltip = function() {
         const disabled = operation.disabled();
-        if (disabled) return t.append('operations.align_heatmap.' + disabled);
+        if (disabled) return message(disabled);
         return t.append(`operations.align_heatmap.description${isPart ? '_part' : ''}`);
     };
 
