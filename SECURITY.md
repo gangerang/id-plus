@@ -1,9 +1,7 @@
 # Security Policy
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-We welcome any reports of security vulnerabilities, and we will respond to you quickly to acknowledge receipt.
+Please report security problems privately through this repository's **Security** tab ("Report a vulnerability"), not in a public issue. You'll get a reply acknowledging it.
 
-To report a vulnerability please email [the maintainers using this link](mailto:martin@raifer.tech).
-
-Please note that we do not offer any bug bounties and we do not participate in any bug programs. If your security report is validated by us, then we are happy to credit you publicly in our issue tracker, on request.
+Problems in iD itself, rather than in iD+'s additions, should go to [iD's security policy](https://github.com/openstreetmap/iD/blob/develop/SECURITY.md).

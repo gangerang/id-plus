@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in iD+ doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is for problems with iD+. If the same thing happens in plain iD (https://www.openstreetmap.org/edit?editor=id), please report it to iD instead.
+  - type: input
+    id: version
+    attributes:
+      label: iD+ version
+      description: Shown at the bottom right of the map, for example "iD+ 0.5.1".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: Steps, and a link to the place on the map if it matters (copy the address bar).
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system

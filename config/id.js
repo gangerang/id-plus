@@ -57,7 +57,11 @@ const showDonationMessage = ENV__ID_SHOW_DONATION_MESSAGE !== 'false';
 // OpenStreetMap users get a pass from its /auth with their sign-in; see modules/renderer/strava_pass.ts
 const stravaHeatUrl = ENV__ID_STRAVA_HEAT_URL ? ENV__ID_STRAVA_HEAT_URL.replace(/\/+$/, '') : null;
 
+// iD+'s own repository, for bug reports, the privacy policy and the changelog
+const idPlusRepoUrl = 'https://github.com/gangerang/id-plus';
+
 export {
+  idPlusRepoUrl,
   presetsCdnUrl,
   ociCdnUrl,
   wmfSitematrixCdnUrl,

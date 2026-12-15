@@ -61,7 +61,8 @@ export function modeFollow(context) {
         icon: '#iD-waterway-river',
         title: t.append('modes.follow.title'),
         description: t.append('modes.follow.description'),
-        key: '5'
+        key: '5',
+        coverage: 'bushwalkingmaps-topo'    // works only where this source has data (NSW)
     };
 
     let _target = null;

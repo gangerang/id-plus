@@ -44,7 +44,8 @@ export function modeTrace(context) {
         icon: '#iD-waterway-stream',
         title: t.append('modes.trace.title'),
         description: t.append('modes.trace.description'),
-        key: '4'
+        key: '4',
+        coverage: 'bushwalkingmaps-topo'    // works only where this source has data (NSW)
     };
 
     let _lines = [];

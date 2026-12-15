@@ -51,11 +51,15 @@ export function uiToolDrawModes(context) {
     ];
 
 
-    function enabled(
-        // eslint-disable-next-line no-unused-vars
-        _mode // parameter is currently not used, but might be at some point
-    ) {
-        return osmEditable();
+    function enabled(mode) {
+        return osmEditable() && !outsideCoverage(mode);
+    }
+
+    // a mode that only works where a source has data (Trace and Follow, in NSW), with the map outside it
+    function outsideCoverage(mode) {
+        if (!mode.coverage) return false;
+        const extent = context.map().extent();
+        return !context.background().sources(extent).some(source => source.id === mode.coverage);
     }
 
     function osmEditable() {
@@ -126,7 +130,7 @@ export function uiToolDrawModes(context) {
                 })
                 .call(uiTooltip()
                     .placement('bottom')
-                    .title(function(d) { return d.description; })
+                    .title(function(d) { return outsideCoverage(d) ? t.append('modes.outside_coverage') : d.description; })
                     .keys(function(d) { return [d.key]; })
                     .scrollContainer(context.container().select('.top-toolbar'))
                 );

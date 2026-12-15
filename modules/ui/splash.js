@@ -4,6 +4,7 @@ import { t } from '../core/localizer';
 import { uiIntro } from './intro';
 import { uiModal } from './modal';
 import { uiSectionPrivacy } from './sections/privacy';
+import { idPlusRepoUrl } from '../../config/id.js';
 
 
 export function uiSplash(context) {
@@ -56,12 +57,12 @@ export function uiSplash(context) {
         website: selection => selection
           .append('a')
           .attr('target', '_blank')
-          .attr('href', 'https://github.com/openstreetmap/iD/blob/develop/CHANGELOG.md#whats-new')
+          .attr('href', idPlusRepoUrl + '/blob/main/IDPLUS_CHANGELOG.md')
           .call(t.addOrUpdate('splash.changelog')),
         github: selection => selection
           .append('a')
           .attr('target', '_blank')
-          .attr('href', 'https://github.com/openstreetmap/iD/issues')
+          .attr('href', idPlusRepoUrl + '/issues')
           .text('github.com')
       }));
 
@@ -72,7 +73,7 @@ export function uiSplash(context) {
         privacyLink: selection => selection
           .append('a')
           .attr('target', '_blank')
-          .attr('href', 'https://github.com/openstreetmap/iD/blob/release/PRIVACY.md')
+          .attr('href', idPlusRepoUrl + '/blob/main/PRIVACY.md')
           .call(t.addOrUpdate('splash.privacy_policy'))
       }));
 
