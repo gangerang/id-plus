@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Security problem
+    url: https://github.com/gangerang/id-plus/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
   - name: There is an issue with presets or osm tagging recommendations
     url: https://github.com/openstreetmap/id-tagging-schema/issues
     about: Please share your feedback in the id-tagging-schema repository.

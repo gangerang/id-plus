@@ -1,0 +1,13 @@
+# Keeps the pinned GitHub Actions up to date. npm dependencies follow iD's
+# releases when they're merged in, so only security updates are raised for them
+# (turn on "Dependabot security updates" in the repository settings).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

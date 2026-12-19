@@ -41,11 +41,18 @@ Changesets are tagged `created_by=iD+ <version> (iD <version>)`, so they can be 
 
 ## Running it yourself
 
+You need Node.js 22 or newer and git.
+
 ```bash
+git clone https://github.com/gangerang/id-plus.git
+cd id-plus
 npm install
 npm run all      # build into dist/
-npm start        # serve on http://127.0.0.1:8080
+npm start        # serve on http://127.0.0.1:8080, rebuilding as you edit
+npm test         # lint, build, type check and run the tests
 ```
+
+Edits from a local build go to the live OpenStreetMap database unless you point it at the test server with the variables below, so use the [OSM dev server](https://master.apis.dev.openstreetmap.org) while you try things out.
 
 The `Dockerfile` builds iD+ and serves it with nginx. Build variables:
 
@@ -56,6 +63,10 @@ The `Dockerfile` builds iD+ and serves it with nginx. Build variables:
 | `ID_STRAVA_HEAT_URL` | The Strava heatmap server. Leave it empty to build without the heatmap. |
 
 Releases come from `npm run release -- <major|minor|patch>`, which turns the Unreleased notes in `IDPLUS_CHANGELOG.md` into a version and deploys.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, test and send a change, and [SECURITY.md](SECURITY.md) for reporting security problems privately.
 
 ## Licence and credits
 

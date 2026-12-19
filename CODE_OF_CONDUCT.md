@@ -37,7 +37,7 @@ This means we may:
 This Code of Conduct applies both within project spaces and in public spaces when an
 individual is representing the project or its community.
 
-Instances of unacceptable behavior may be reported privately to the project [maintainers](https://github.com/openstreetmap/iD/blob/develop/CONTRIBUTING.md).
+Instances of unacceptable behavior may be reported privately to the iD+ maintainer through the contact details on [their GitHub profile](https://github.com/gangerang). Problems in iD's own spaces go to [iD's maintainers](https://github.com/openstreetmap/iD/blob/develop/CONTRIBUTING.md).
 
 #### See Also
 
